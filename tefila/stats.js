@@ -18,6 +18,18 @@
     try { return localStorage.getItem(NICK_KEY) || ""; } catch (e) { return ""; }
   }
 
+  // One-time nickname setup via private link (no settings UI): ?nick=NAME saves, ?nick= clears.
+  (function () {
+    try {
+      var url = new URL(location.href);
+      if (!url.searchParams.has("nick")) return;
+      var v = (url.searchParams.get("nick") || "").trim().slice(0, 40);
+      if (v) { localStorage.setItem(NICK_KEY, v); } else { localStorage.removeItem(NICK_KEY); }
+      url.searchParams.delete("nick");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch (e) {}
+  })();
+
   function ping() {
     var payload = { id: deviceId(), p: location.pathname, n: nickname() };
     var body = JSON.stringify(payload);
@@ -31,35 +43,4 @@
   }
 
   ping();
-
-  function initPanel() {
-    var panel = document.getElementById("device-panel");
-  if (panel) {
-    var shortEl = document.getElementById("device-id-short");
-    if (shortEl) shortEl.textContent = deviceId().slice(0, 8);
-    var input = document.getElementById("device-nick");
-    if (input) input.value = nickname();
-    var save = document.getElementById("device-save");
-    var msg = document.getElementById("device-msg");
-    if (save && input) {
-      save.addEventListener("click", function () {
-        var v = (input.value || "").trim().slice(0, 40);
-        try {
-          if (v) { localStorage.setItem(NICK_KEY, v); } else { localStorage.removeItem(NICK_KEY); }
-        } catch (e) {}
-        ping();
-        if (msg) {
-          msg.textContent = "נשמר";
-          setTimeout(function () { msg.textContent = ""; }, 2500);
-        }
-      });
-    }
-  }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initPanel);
-  } else {
-    initPanel();
-  }
 })();

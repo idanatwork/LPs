@@ -625,28 +625,6 @@ html[data-theme="dark"] .alerts-panel input[type="checkbox"]:checked {
   outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
   outline-offset: 1px;
 }
-.device-nick-row {
-  flex-wrap: wrap;
-}
-.alerts-row input[type="text"] {
-  flex: 1 1 100%;
-  font: inherit;
-  padding: 6px 8px;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--accent);
-  caret-color: var(--accent);
-}
-.alerts-row input[type="text"]:focus {
-  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  outline-offset: 1px;
-}
-#device-id-short {
-  font-family: ui-monospace, monospace;
-  font-size: 0.85em;
-  letter-spacing: 0.05em;
-}
 .alerts-loc {
   margin: 10px 0 8px;
   padding: 0;
