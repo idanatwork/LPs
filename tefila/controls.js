@@ -982,3 +982,20 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { boot(); watchHeader(); });
   else { boot(); watchHeader(); }
 })();
+
+/* Floating buttons auto-hide (v78): reveal on touch, hide again after a few quiet seconds. */
+(function () {
+  var AWAKE = "fab-awake";
+  var root = document.documentElement;
+  var timer = 0;
+  function wake() {
+    root.classList.add(AWAKE);
+    clearTimeout(timer);
+    timer = setTimeout(function () { root.classList.remove(AWAKE); }, 2800);
+  }
+  window.addEventListener("pointerdown", wake, { passive: true });
+  document.addEventListener("focusin", function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest(".font-stack, .to-toc, .scroll-float, .scroll-pace, .font-panel, .scroll-panel, .now-fab")) wake();
+  });
+})();
