@@ -1,5 +1,5 @@
-import { formatHeaderDate, isNightService, mountHeaderDate, statusFor } from "./day-status.mjs?v=76";
-import { halachaForHDate } from "./halacha-yomit.mjs?v=76";
+import { formatHeaderDate, isNightService, mountHeaderDate, statusFor } from "./day-status.mjs?v=77";
+import { halachaForHDate } from "./halacha-yomit.mjs?v=77";
 
 function openMatching(flags) {
   document.querySelectorAll("details[data-open]").forEach((el) => {

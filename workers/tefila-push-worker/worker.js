@@ -334,6 +334,64 @@ async function handleTestSend(req, env) {
   });
 }
 
+function osFromUa(ua) {
+  if (/ChromeHeadless/i.test(ua)) return null;
+  if (/iPhone|iPad|iPod/i.test(ua)) return "iOS";
+  if (/Android/i.test(ua)) return "Android";
+  return "other";
+}
+
+async function handlePing(req, env) {
+  if (!originAllowed(req)) return json(req, { ok: false }, 403);
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return json(req, { ok: false }, 400);
+  }
+  const id =
+    typeof body.id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id)
+      ? body.id.toLowerCase()
+      : null;
+  if (!id) return json(req, { ok: false }, 400);
+  const os = osFromUa(req.headers.get("User-Agent") || "");
+  if (!os) return json(req, { ok: true, skipped: true });
+  let page = typeof body.p === "string" ? body.p : "";
+  if (page.length > 80 || !/^\/[\w\-/.]*$/.test(page)) page = "/";
+  const hasNick = typeof body.n === "string";
+  const nick = hasNick ? body.n.trim().slice(0, 40) : "";
+
+  const key = "device:" + id;
+  const now = new Date();
+  const rec = (await env.SUBSCRIPTIONS_KV.get(key, { type: "json" })) || {
+    firstSeen: now.toISOString(),
+    visits: 0,
+    pages: {},
+  };
+  // Coalesce bursts: one counted visit per device per minute.
+  if (rec.lastSeen && now - new Date(rec.lastSeen) < 60 * 1000) {
+    return json(req, { ok: true, coalesced: true });
+  }
+  rec.lastSeen = now.toISOString();
+  rec.visits = (rec.visits || 0) + 1;
+  rec.pages = rec.pages && typeof rec.pages === "object" ? rec.pages : {};
+  rec.pages[page] = (rec.pages[page] || 0) + 1;
+  const pageKeys = Object.keys(rec.pages);
+  if (pageKeys.length > 40) {
+    const top = pageKeys
+      .sort((a, b) => rec.pages[b] - rec.pages[a])
+      .slice(0, 40);
+    rec.pages = Object.fromEntries(top.map((k) => [k, rec.pages[k]]));
+  }
+  rec.os = os;
+  if (hasNick) {
+    if (nick) rec.nick = nick;
+    else delete rec.nick;
+  }
+  await env.SUBSCRIPTIONS_KV.put(key, JSON.stringify(rec));
+  return json(req, { ok: true });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -341,6 +399,7 @@ export default {
       if (!originAllowed(req)) return new Response(null, { status: 403 });
       return new Response(null, { status: 204, headers: corsHeaders(req) });
     }
+    if (req.method === "POST" && url.pathname === "/ping") return handlePing(req, env);
     if (req.method === "POST" && url.pathname === "/subscribe") return handleSubscribe(req, env);
     if (req.method === "POST" && url.pathname === "/unsubscribe") return handleUnsubscribe(req, env);
     if (req.method === "POST" && url.pathname === "/test") return handleTest(req, env);
