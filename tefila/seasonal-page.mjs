@@ -1,6 +1,6 @@
 import { HDate } from "@hebcal/core";
-import { ilanotItem, isDone, markDone, omerItem } from "./seasonal.mjs?v=76";
-import { omerCountText, omerNumber } from "./omer.mjs?v=76";
+import { ilanotItem, isDone, markDone, omerItem } from "./seasonal.mjs?v=77";
+import { omerCountText, omerNumber } from "./omer.mjs?v=77";
 
 function paint() {
   const main = document.querySelector("main[data-seasonal]");
