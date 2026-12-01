@@ -1,5 +1,5 @@
-var CACHE = "tefila-pages-77";
-var PRECACHE = ["tefila/parchment-p1.webp?v=77"];
+var CACHE = "tefila-pages-78";
+var PRECACHE = ["tefila/parchment-p1.webp?v=78"];
 
 self.addEventListener("install", function (event) {
   event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(PRECACHE); }));
