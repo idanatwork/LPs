@@ -143,8 +143,11 @@ try { if (sessionStorage.getItem("tefila-splash") === "1") document.documentElem
 <script>
 (function () {
   var el = document.getElementById("memorial-splash");
+  /* v82: the home entrance animation waits for the splash; this guarantees it is never held back for long. */
+  setTimeout(function () { document.documentElement.classList.add("splash-done"); }, 4500);
   if (!el) return;
   function finished() {
+    document.documentElement.classList.add("splash-done");
     window.tefilaSplashActive = false;
     var next = window.tefilaAfterSplash;
     window.tefilaAfterSplash = null;
