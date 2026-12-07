@@ -29,6 +29,7 @@
       var d = sum && sum.parentNode;
       if (!d || d.tagName !== "DETAILS") return;
       d.setAttribute("data-anim", "1");
+      void d.offsetHeight; /* flush styles so the closed/open height is the transition's starting point */
       clearTimeout(d._mAnim);
       d._mAnim = setTimeout(function () { d.removeAttribute("data-anim"); }, 600);
     }, true);

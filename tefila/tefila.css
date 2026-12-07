@@ -2168,10 +2168,10 @@ p.src a, .src a, .halacha-src a { text-decoration: underline; text-underline-off
 @media (prefers-reduced-motion: no-preference) {
   @supports (interpolate-size: allow-keywords) and selector(::details-content) {
     :root { interpolate-size: allow-keywords; }
-    details[data-anim]::details-content {
-      block-size: 0; overflow: clip;
-      transition: block-size .24s ease-out, content-visibility .24s allow-discrete;
-    }
-    details[data-anim][open]::details-content { block-size: auto; }
+    /* closed baseline is always 0 so a tapped toggle has a start value; only the transition is opt-in */
+    details::details-content { block-size: 0; }
+    details:not([open])::details-content, details[data-anim]::details-content { overflow: clip; }
+    details[open]::details-content { block-size: auto; }
+    details[data-anim]::details-content { transition: block-size .24s ease-out, content-visibility .24s allow-discrete; }
   }
 }
