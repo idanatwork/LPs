@@ -44,6 +44,7 @@ check("plag can reopen in light", await page.locator("#z-exp-plag").isVisible())
 
 const section = page.locator("#gra-mga");
 await section.locator("summary").click();
+await page.waitForTimeout(400); // v82: the section expands with a 240ms transition
 check("GRA/MGA section opens", await section.evaluate((el) => el.open) && (await section.innerText()).includes("שעה זמנית"));
 const linked = await page.locator('a[href="#gra-mga"]').count();
 check("MGA and GRA labels link to the section", linked >= 4, String(linked));
