@@ -48,7 +48,7 @@ check("approximate sunset within 3 min of hebcal on sample days", () => {
 });
 
 const STEP = 10 * 60000;
-let lockedMinutes = 0, extraNear = 0, extraFallback = 0, missesNear = 0, missesFallback = 0;
+let lockedMinutes = 0, extraNear = 0, extraFallback = 0, missesNear = 0, missesFallback = 0, missesFloor = 0, extraFloor = 0;
 const start = Date.UTC(2026, 8, 1), end = Date.UTC(2027, 9, 15);
 for (let t = start; t < end; t += STEP) {
   const now = new Date(t);
@@ -58,18 +58,23 @@ for (let t = start; t < end; t += STEP) {
     lockedMinutes++;
     if (!a.near) missesNear++;
     if (!a.fallback) missesFallback++;
+    if (!a.floor) missesFloor++;
   } else {
+    if (a.floor) extraFloor++;
     if (a.near) extraNear++;
     if (a.fallback) extraFallback++;
   }
 }
-check("every really-locked moment (Sep 2026 – Oct 2027, 5-min steps) is covered by the fallback", () => {
+check("every really-locked moment (Sep 2026 – Oct 2027, 10-min steps) is covered by the fallback", () => {
   assert.equal(missesFallback, 0);
+});
+check("the season-aware floor ALONE (no sunset maths) covers every really-locked moment", () => {
+  assert.equal(missesFloor, 0);
 });
 check("every really-locked moment shows the immediate lock card (pending)", () => {
   assert.equal(missesNear, 0);
 });
-console.log(`  locked samples ${lockedMinutes}; pending-card extra samples ${extraNear}; fallback extra samples ${extraFallback}`);
+console.log(`  floor-only unnecessary samples ${extraFloor}; locked samples ${lockedMinutes}; pending-card extra samples ${extraNear}; fallback extra samples ${extraFallback}`);
 
 check("Fri 11.12.2026 (Chanukah): before 15:30 no pending, at candles inside", () => {
   const fri = timesForCivilIso("2026-12-11");
@@ -77,13 +82,17 @@ check("Fri 11.12.2026 (Chanukah): before 15:30 no pending, at candles inside", (
   assert.equal(approx(new Date(fri.candles.getTime() + 60000)).inside, true);
   assert.equal(approx(new Date(fri.candles.getTime() + 60000)).shabbat, true);
 });
-check("Motzei Shabbat 12.12.2026 after RT+20: not near; before 22:00 the fixed floor still holds for fallback", () => {
+check("Motzei Shabbat 12.12.2026 after RT+20: not near; floor holds until 18:30 (Dec), not 22:00", () => {
   const sat = timesForCivilIso("2026-12-12");
   const s = approx(new Date(sat.rabbeinuTam.getTime() + 25 * 60000));
   assert.equal(s.near, false);
   assert.equal(s.fallback, true);
-  const late = approx(new Date("2026-12-12T20:05:00Z")); // 22:05 IL
-  assert.equal(late.fallback, false);
+  assert.equal(approx(new Date("2026-12-12T16:35:00Z")).fallback, false); // 18:35 IL
+});
+check("summer Friday afternoon (19.6.2026 15:00 and 17:30) is NOT locked by the floor", () => {
+  assert.equal(approx(new Date("2026-06-19T12:00:00Z")).floor, false); // 15:00 IL (DST)
+  assert.equal(approx(new Date("2026-06-19T14:30:00Z")).floor, false); // 17:30 IL
+  assert.equal(approx(new Date("2026-06-19T15:30:00Z")).floor, true);  // 18:30 IL
 });
 check("Tuesday morning: nothing", () => {
   const s = approx(new Date("2026-12-08T08:00:00Z"));

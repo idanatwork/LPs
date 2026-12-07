@@ -22,7 +22,7 @@ const plag = page.locator(".z-row", { hasText: "פלג המנחה" }).locator(".
 await plag.click();
 const plagText = await page.locator("#z-exp-plag").innerText();
 const plagOpen = await plag.getAttribute("aria-expanded");
-check("plag explanation opens", plagOpen === "true" && plagText.includes("שבעים וחמש") && plagText.includes("אין לערב"), plagText.slice(0, 40));
+check("plag explanation opens", plagOpen === "true" && plagText.includes("שעה ורבע זמניות של הגר״א לפני השקיעה") && plagText.includes("אין לערב"), plagText.slice(0, 40));
 
 await page.locator(".z-row", { hasText: "הנץ החמה" }).locator(".z-info").click();
 const plagClosed = await page.locator("#z-exp-plag").isHidden();

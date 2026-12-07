@@ -24,12 +24,22 @@ function order(iso) {
   if (Math.abs(alotDelta - 72) > 0.01) return `alot ${alotDelta}`;
   if (Math.abs(tzeitDelta - 13.5) > 0.01) return `tzeit ${tzeitDelta}`;
   if (Math.abs(rtDelta - 72) > 0.01) return `rt ${rtDelta}`;
+  const plagDelta = (t.sunset - t.plag) / gra;
+  if (Math.abs(plagDelta - 1.25) > 1e-4) return `plag ${plagDelta} GRA hours before sunset`;
   return "";
 }
 
 for (const iso of ["2026-11-09", "2026-11-13", "2026-06-21", "2026-12-21"]) {
   const problem = order(iso);
   check(`zmanim order ${iso}`, problem === "", problem);
+}
+
+{ // Halacha Yomit 148 example: Friday 11.12.2026 in Oranit -> plag 15:32
+  const loc = new Location(ORANIT.lat, ORANIT.lon, true, ORANIT.tz, "Oranit", "IL");
+  const sun = new Zmanim(loc, new Date(Date.UTC(2026, 11, 11, 10, 0, 0)), false);
+  const t = computeFromSun(sun.sunrise(), sun.sunset());
+  const hm = new Intl.DateTimeFormat("en-GB", { timeZone: ORANIT.tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(t.plag);
+  check("plag 11.12.2026 = sunset minus 1.25 seasonal hours", hm === "15:32", hm);
 }
 
 const failed = checks.filter((c) => !c.ok);

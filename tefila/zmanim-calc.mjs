@@ -4,7 +4,7 @@
  * Tzeit = 13.5 GRA-minutes after sunset.
  * Rabbeinu Tam = 72 GRA-minutes after sunset.
  * Magen Avraham hour = (Rabbeinu Tam − alot) / 12.
- * Plag (Yalkut Yosef) = tzeit minus 75 GRA-minutes.
+ * Plag hamincha (Halacha Yomit, Rav Ovadia Yosef) = sunset minus 1.25 GRA hours (1¼ seasonal hours).
  * Candle lighting outside Jerusalem: 20 clock minutes before sunset.
  */
 
@@ -31,7 +31,7 @@ export function computeFromSun(sunrise, sunset) {
     chatzot: new Date((sunrise.getTime() + sunset.getTime()) / 2),
     minchaGedola: fromSunrise(6.5),
     minchaKetana: fromSunrise(9.5),
-    plag: new Date(tzeit.getTime() - 75 * minute),
+    plag: new Date(sunset.getTime() - 1.25 * shaah),
     sunset,
     tzeit,
     rabbeinuTam,
