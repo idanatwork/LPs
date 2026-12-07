@@ -58,4 +58,28 @@ check("Day 1 RH before day 2: Mincha locked", () => {
   assert.equal(evaluateLock(min(rh1.candles, 5), { mincha: true }).locked, true);
 });
 
+// v81: Yom Tov on Shabbat names both
+check("RH day 1 on Shabbat: greeting and heading mention Shabbat and RH", () => {
+  const s = evaluateLock(new Date("2026-09-12T09:00:00Z"), { mincha: false });
+  assert.equal(s.locked, true);
+  assert.equal(s.greeting, "שבת שלום וחג שמח");
+  assert.equal(s.heading, "ראש השנה");
+  assert.equal(s.untilLabel, "במוצאי ראש השנה");
+});
+check("Shavuot Fri into Shabbat: on Shabbat, until label is Motzei Shabbat", () => {
+  const s = evaluateLock(new Date("2027-06-12T09:00:00Z"), { mincha: false });
+  assert.equal(s.greeting, "שבת שלום");
+  assert.equal(s.untilLabel, "במוצאי שבת");
+});
+check("Yom Kippur on Shabbat (5789, 30.9.2028) names both", () => {
+  const s = evaluateLock(new Date("2028-09-30T09:00:00Z"), { mincha: false });
+  assert.equal(s.greeting, "שבת שלום וגמר חתימה טובה");
+  assert.equal(s.heading, "יום הכיפורים");
+  assert.equal(s.untilLabel, "במוצאי שבת ויום הכיפורים");
+});
+check("Plain Shabbat: no heading", () => {
+  const s = evaluateLock(new Date("2026-12-12T09:00:00Z"), { mincha: false });
+  assert.equal(s.greeting, "שבת שלום");
+  assert.equal(s.heading, "");
+});
 console.log(n + " lock checks passed");

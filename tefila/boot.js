@@ -23,34 +23,197 @@
   if (accentIds[accent]) document.documentElement.setAttribute("data-accent", accent);
   else document.documentElement.removeAttribute("data-accent");
 
-  try {
-    var lockParts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Jerusalem",
-      weekday: "short",
-      hour: "2-digit",
-      hourCycle: "h23"
-    }).formatToParts(new Date());
-    var lockWd = "";
-    var lockHour = 0;
-    lockParts.forEach(function (part) {
-      if (part.type === "weekday") lockWd = part.value;
-      if (part.type === "hour") lockHour = parseInt(part.value, 10);
+  /* v81: Shabbat / Yom Tov lock, fail-closed.
+   * The real lock is shabbat-lock.mjs (hebcal + site zmanim). This block runs first,
+   * with no dependencies: an approximate Oranit sunset (NOAA) and the Hebrew date from
+   * Intl. Near a lock window it paints a lock card at once (no blank screen). If the
+   * module does not report in time (blocked, offline, old browser), it never reveals the
+   * siddur in a possible holy window: it shows a static lock card instead. */
+  var LOCK_LAT = 32.1317, LOCK_LON = 34.9933, LOCK_MARGIN = 20 * 60000;
+  var LOCK_MEMORIAL = "לעילוי נשמת עדי עדיאל טויטו הי״ד";
+  var CHAG_DAYS = { tishri: [1, 2, 10, 15, 22], nisan: [15, 21], sivan: [6] };
+
+  function ilNow(now) {
+    var parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Jerusalem", weekday: "short", year: "numeric", month: "2-digit",
+      day: "2-digit", hour: "2-digit", hourCycle: "h23"
+    }).formatToParts(now);
+    var o = {};
+    parts.forEach(function (p) { o[p.type] = p.value; });
+    return { y: +o.year, m: +o.month, d: +o.day, wd: o.weekday, h: parseInt(o.hour, 10) };
+  }
+
+  function sunUtc(y, m, d, rising) {
+    var rad = Math.PI / 180;
+    var n = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86400000);
+    var lngHour = LOCK_LON / 15;
+    var t = n + ((rising ? 6 : 18) - lngHour) / 24;
+    var M = 0.9856 * t - 3.289;
+    var L = M + 1.916 * Math.sin(M * rad) + 0.020 * Math.sin(2 * M * rad) + 282.634;
+    L = ((L % 360) + 360) % 360;
+    var RA = Math.atan(0.91764 * Math.tan(L * rad)) / rad;
+    RA = ((RA % 360) + 360) % 360;
+    RA = (RA + Math.floor(L / 90) * 90 - Math.floor(RA / 90) * 90) / 15;
+    var sinDec = 0.39782 * Math.sin(L * rad);
+    var cosDec = Math.cos(Math.asin(sinDec));
+    var cosH = (Math.cos(90.833 * rad) - sinDec * Math.sin(LOCK_LAT * rad)) / (cosDec * Math.cos(LOCK_LAT * rad));
+    var H = Math.acos(cosH) / rad;
+    if (rising) H = 360 - H;
+    var T = H / 15 + RA - 0.06571 * t - 6.622;
+    var UT = (((T - lngHour) % 24) + 24) % 24;
+    return Date.UTC(y, m - 1, d) + UT * 3600000;
+  }
+
+  function civilShift(il, k) {
+    var dt = new Date(Date.UTC(il.y, il.m - 1, il.d + k, 10));
+    return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), noon: dt };
+  }
+
+  function holyKind(day) {
+    var shabbat = day.noon.getUTCDay() === 6;
+    var chag = false;
+    var parts = new Intl.DateTimeFormat("en-u-ca-hebrew", { timeZone: "Asia/Jerusalem", month: "long", day: "numeric" }).formatToParts(day.noon);
+    var hm = "", hd = 0;
+    parts.forEach(function (p) {
+      if (p.type === "month") hm = String(p.value).toLowerCase();
+      if (p.type === "day") hd = parseInt(p.value, 10);
     });
-    if (lockWd === "Sat" || (lockWd === "Fri" && lockHour >= 16)) {
-      document.documentElement.classList.add("siddur-lock-pending");
-      var supportsModules = "noModule" in document.createElement("script");
-      if (!supportsModules) {
-        document.documentElement.classList.remove("siddur-lock-pending");
-      } else {
-        setTimeout(function () {
-          var root = document.documentElement;
-          if (root.classList.contains("siddur-lock-pending") && !root.classList.contains("siddur-locked")) {
-            root.classList.remove("siddur-lock-pending");
-          }
-        }, 4000);
-      }
+    for (var key in CHAG_DAYS) {
+      if (hm.indexOf(key.slice(0, 4)) === 0 && CHAG_DAYS[key].indexOf(hd) !== -1) chag = true;
     }
-  } catch (e) {}
+    return { shabbat: shabbat, chag: chag, holy: shabbat || chag };
+  }
+
+  /** Approximate lock state. Exposed for tests as window.tefilaApproxLock. */
+  function approxLock(now) {
+    var t = now.getTime();
+    var out = { known: true, inside: false, near: false, fallback: false, shabbat: false, chag: false };
+    var il;
+    try { il = ilNow(now); } catch (e) { out.known = false; out.fallback = true; return out; }
+    try {
+      for (var k = -1; k <= 1; k++) {
+        var day = civilShift(il, k);
+        var kind = holyKind(day);
+        if (!kind.holy) continue;
+        var eve = civilShift(il, k - 1);
+        var start = sunUtc(eve.y, eve.m, eve.d, false) - 20 * 60000;
+        var rise = sunUtc(day.y, day.m, day.d, true);
+        var set = sunUtc(day.y, day.m, day.d, false);
+        var end = set + 72 * ((set - rise) / 720);
+        if (t >= start - LOCK_MARGIN && t < end + LOCK_MARGIN) {
+          out.near = true;
+          if (kind.shabbat) out.shabbat = true;
+          if (kind.chag) out.chag = true;
+        }
+        if (t >= start && t < end) out.inside = true;
+      }
+    } catch (e2) { out.known = false; }
+    /* Fixed floor used only when the real module failed: Friday / erev chag from 16:00,
+     * Shabbat / chag until 22:00 (later than Rabbeinu Tam all year in Oranit). */
+    var floor = (il.wd === "Fri" && il.h >= 16) || (il.wd === "Sat" && il.h < 22);
+    try {
+      if (holyKind(civilShift(il, 0)).chag && il.h < 22) { floor = true; out.chag = true; }
+      if (holyKind(civilShift(il, 1)).chag && il.h >= 16) { floor = true; out.chag = true; }
+    } catch (e3) { out.known = false; }
+    if (il.wd === "Sat" || (il.wd === "Fri" && il.h >= 16)) out.shabbat = out.shabbat || floor;
+    out.fallback = !out.known || out.near || floor;
+    return out;
+  }
+  window.tefilaApproxLock = approxLock;
+
+  function lockMessage(state) {
+    if (!state.inside) return "בודקים את זמני השבת והחג…\n\n" + LOCK_MEMORIAL;
+    var g = state.shabbat && state.chag ? "שבת שלום וחג שמח" : (state.chag ? "חג שמח" : "שבת שלום");
+    return g + "\nהסידור אינו זמין בשבת ובחג\n\n" + LOCK_MEMORIAL;
+  }
+
+  function showFallbackLock(state) {
+    var root = document.documentElement;
+    if (window.tefilaLockReady || !document.body) return;
+    var el = document.getElementById("siddur-shabbat-lock");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "siddur-shabbat-lock";
+      el.className = "siddur-lock";
+      el.setAttribute("role", "dialog");
+      el.setAttribute("aria-modal", "true");
+      el.setAttribute("aria-labelledby", "siddur-lock-title");
+      el.setAttribute("data-fallback", "1");
+      var greeting = !state.known ? "הסידור אינו זמין כרגע" :
+        (state.shabbat && state.chag ? "שבת שלום וחג שמח" : (state.chag && !state.shabbat ? "חג שמח" : "שבת שלום"));
+      var until = !state.known ? "לא ניתן לבדוק כעת את זמני השבת והחג. נסו שוב מאוחר יותר." :
+        (state.chag && !state.shabbat ? "יחזור לפעילות במוצאי החג" : "יחזור לפעילות במוצאי שבת" + (state.chag ? " והחג" : ""));
+      el.innerHTML =
+        '<div class="siddur-lock-frame" aria-hidden="true"></div>' +
+        '<p class="siddur-lock-bsd">בס״ד</p>' +
+        '<div class="siddur-lock-card">' +
+          '<p class="siddur-lock-greeting" id="siddur-lock-title"></p>' +
+          '<p class="siddur-lock-body">הסידור אינו זמין בשבת ובחג</p>' +
+          '<p class="siddur-lock-until"></p>' +
+          '<p class="siddur-lock-memorial"></p>' +
+        '</div>';
+      el.querySelector(".siddur-lock-greeting").textContent = greeting;
+      el.querySelector(".siddur-lock-until").textContent = until;
+      el.querySelector(".siddur-lock-memorial").textContent = LOCK_MEMORIAL;
+      document.body.appendChild(el);
+    }
+    try { var splash = document.getElementById("memorial-splash"); if (splash) splash.remove(); } catch (e) {}
+    root.classList.add("siddur-locked");
+    root.classList.remove("siddur-lock-pending");
+  }
+
+  function clearFallbackLock() {
+    var el = document.getElementById("siddur-shabbat-lock");
+    if (el && el.getAttribute("data-fallback")) {
+      el.parentNode.removeChild(el);
+      document.documentElement.classList.remove("siddur-locked");
+    }
+    document.documentElement.classList.remove("siddur-lock-pending");
+  }
+
+  var lockFallbackArmed = false;
+  function lockFallback() {
+    if (window.tefilaLockReady) return;
+    var hasLockScript = !!document.querySelector('script[src*="shabbat-lock"]');
+    var root = document.documentElement;
+    if (!hasLockScript) { root.classList.remove("siddur-lock-pending"); return; }
+    var state = approxLock(new Date());
+    if (state.fallback) showFallbackLock(state);
+    else clearFallbackLock();
+    if (!lockFallbackArmed) {
+      lockFallbackArmed = true;
+      setInterval(function () { if (!window.tefilaLockReady) lockFallback(); }, 60000);
+    }
+  }
+  window.tefilaLockFallback = lockFallback;
+
+  function whenBody(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+
+  try {
+    var lockState = approxLock(new Date());
+    var supportsModules = "noModule" in document.createElement("script");
+    if (lockState.near || !lockState.known) {
+      document.documentElement.classList.add("siddur-lock-pending");
+      document.documentElement.setAttribute("data-lock-msg", lockMessage(lockState));
+    }
+    if (!supportsModules) {
+      whenBody(lockFallback);
+    } else {
+      /* A failed fetch of the lock module (or of hebcal / zmanim-calc it imports)
+       * fires "error" on its script element; otherwise wait for it to report in. */
+      document.addEventListener("error", function (ev) {
+        var t = ev && ev.target;
+        if (t && t.tagName === "SCRIPT" && /shabbat-lock/.test(t.src || "")) whenBody(lockFallback);
+      }, true);
+      setTimeout(function () { whenBody(lockFallback); }, lockState.near ? 3000 : 6000);
+    }
+  } catch (e) {
+    document.documentElement.classList.add("siddur-lock-pending");
+    setTimeout(function () { whenBody(lockFallback); }, 3000);
+  }
 
   var buildMeta = document.querySelector('meta[name="tefila-build"]');
   var BUILD = buildMeta ? String(buildMeta.getAttribute("content") || "") : "";

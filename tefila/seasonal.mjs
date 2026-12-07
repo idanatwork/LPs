@@ -1,7 +1,7 @@
 import { HDate, HebrewCalendar, Location, Zmanim, flags, months } from "@hebcal/core";
-import { ORANIT, computeFromSun, formatHM } from "./zmanim-calc.mjs";
-import { daysLeftText, levanaDone, levanaState } from "./levana.mjs?v=80";
-import { omerNumber } from "./omer.mjs?v=80";
+import { ORANIT, computeFromSun, formatHM } from "./zmanim-calc.mjs?v=81";
+import { daysLeftText, levanaDone, levanaState } from "./levana.mjs?v=81";
+import { omerNumber } from "./omer.mjs?v=81";
 
 /**
  * Seasonal reminders. Every provider returns null (nothing to show now) or a card:
@@ -165,6 +165,7 @@ function chanukahItem(now, hd) {
   const friday = weekday === 5;
   const when = friday ? "לפני הדלקת נרות שבת, " + formatHM(t.candles) : "בצאת הכוכבים, " + formatHM(t.tzeit);
   let text = (k === 1 ? "הלילה מדליקים נר ראשון" : "הלילה מדליקים " + k + " נרות") + " " + "(" + (friday ? "ערב שבת: " : "") + when + "). ";
+  if (friday) text += "מדליקים נרות חנוכה לפני נרות שבת, ולא לפני פלג המנחה (" + formatHM(t.plag) + "). הנרות צריכים לדלוק עד חצי שעה אחרי צאת הכוכבים (" + formatHM(new Date(t.tzeit.getTime() + 30 * 60000)) + "). ";
   text += k === 1 ? "מברכים להדליק נר של חנוכה, שעשה ניסים ושהחיינו." : "מברכים להדליק נר של חנוכה ושעשה ניסים.";
   const card = { id: "chanukah", title: "חנוכה, נר " + (k === 1 ? "ראשון" : k + ""), text, href: "chanukah-nerot.html", hrefLabel: "לנוסח הברכות", doneLabel: "הדלקתי" };
   return doneFor(card, "tefila-chanukah-done", k + "-" + tonight.getFullYear());

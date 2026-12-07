@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta name="tefila-build" content="80">
+<meta name="tefila-build" content="81">
 <meta charset="utf-8">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -13,13 +13,12 @@
 <meta name="apple-mobile-web-app-title" content="סידור עד-י-אל">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" id="theme-color" content="#DACCB2">
-<link rel="manifest" href="index.webmanifest?v=80">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tefila.css?v=80">
-<link rel="stylesheet" href="accent.css?v=80">
+<link rel="manifest" href="index.webmanifest?v=81">
+<link rel="preload" href="fonts/frank-ruhl-libre-hebrew.woff2?v=81" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tefila.css?v=81">
+<link rel="stylesheet" href="accent.css?v=81">
 <title>סידור</title>
+<meta name="description" content="סידור עד-י-אל: תפילות שחרית, מנחה וערבית בנוסח עדות המזרח, ברכות, זמני היום והלכה יומית. לעילוי נשמת עדי עדיאל טויטו הי״ד.">
 <script type="importmap">
 {
   "imports": {
@@ -46,8 +45,9 @@
 
 })();
 </script>
-<script src="boot.js?v=80"></script>
-  <script src="stats.js?v=80"></script>
+<script src="boot.js?v=81"></script>
+<script>document.documentElement.classList.add("hub-pending");setTimeout(function(){document.documentElement.classList.remove("hub-pending")},2500);</script>
+  <script src="stats.js?v=81"></script>
 <script nomodule>
 (function () {
   var root = document.documentElement;
@@ -56,7 +56,7 @@
   }
 })();
 </script>
-<script type="module" src="shabbat-lock.mjs?v=80"></script>
+<script type="module" src="shabbat-lock.mjs?v=81"></script>
 <script>
 window.tefilaInstallPrompt = null;
 window.addEventListener("beforeinstallprompt", function (event) {
@@ -66,7 +66,7 @@ window.addEventListener("beforeinstallprompt", function (event) {
 });
 </script>
 <style>
-.memorial-splash{position:fixed;inset:0;z-index:200;background-color:#DACCB2;background-image:url("parchment-p1.webp?v=80");background-repeat:repeat;background-size:640px auto;color:#2B2620;overflow:hidden;font-family:"Frank Ruhl Libre","David Libre","Times New Roman","Arial Hebrew",serif}
+.memorial-splash{position:fixed;inset:0;z-index:200;background-color:#DACCB2;background-image:url("parchment-p1.webp?v=81");background-repeat:repeat;background-size:640px auto;color:#2B2620;overflow:hidden;font-family:"Frank Ruhl Libre","David Libre","Times New Roman","Arial Hebrew",serif}
 .memorial-frame{position:absolute;top:calc(env(safe-area-inset-top) + 16px);right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);left:16px;border:1px solid #8A6A3A;pointer-events:none}
 .memorial-frame::before{content:"";position:absolute;inset:6px;border:1px solid #8A6A3A}
 .corner{position:absolute;width:38px;height:38px}
@@ -194,7 +194,7 @@ try { if (sessionStorage.getItem("tefila-splash") === "1") document.documentElem
 <header class="bar">
   <p class="bsd">בס״ד</p>
   <div class="brand">
-    <strong>סידור</strong>
+    <strong role="heading" aria-level="1">סידור</strong>
   </div>
   <div class="szs">
     <div class="mode-switch" role="group" aria-label="יחיד או מניין"><button type="button" data-set-minyan="yachid" aria-pressed="true">יחיד</button><button type="button" data-set-minyan="minyan" aria-pressed="false">מניין</button></div>
@@ -203,12 +203,24 @@ try { if (sessionStorage.getItem("tefila-splash") === "1") document.documentElem
   </div>
 </header>
 <main class="index-main">
+<div class="today" id="today-banner">
+  <p class="date"></p>
+  <p class="status"></p>
+  <p class="extra" hidden></p>
+</div>
+<p class="z-strip" id="next-zman"></p>
+<nav class="cards" aria-label="התפילות">
+  <a id="card-shacharit" href="shacharit.html"><span data-mode-label="שחרית">שחרית</span><span class="now-tag">עכשיו</span></a>
+  <a id="card-mincha" href="mincha.html"><span data-mode-label="מנחה">מנחה</span><span class="now-tag">עכשיו</span></a>
+  <a id="card-arvit" href="arvit.html"><span data-mode-label="ערבית">ערבית</span><span class="now-tag">עכשיו</span></a>
+</nav>
+<div id="seasonal-cards"></div>
 <aside id="install-banner" class="install-banner" hidden>
   <p class="install-banner-title">התקנה כאפליקציה</p>
   <p class="install-banner-text">הסידור יכול להיפתח כמו אפליקציה, בלי שורת הכתובת.</p>
   <div class="install-banner-actions">
     <button type="button" id="install-go" class="shortcut-btn shortcut-start">התקן כאפליקציה</button>
-    <button type="button" id="install-later">לא עכשיו</button>
+    <button type="button" id="install-later" class="install-later">לא עכשיו</button>
   </div>
 </aside>
 <aside id="notify-banner" class="install-banner notify-banner" hidden>
@@ -216,17 +228,11 @@ try { if (sessionStorage.getItem("tefila-splash") === "1") document.documentElem
   <p class="install-banner-text">אפשר לקבל תזכורת קצרה לפני שחרית, מנחה וערבית, לפי המיקום שלכם. אפשר לשנות או לבטל בכל רגע בהגדרות.</p>
   <div class="install-banner-actions">
     <button type="button" id="notify-go" class="shortcut-btn shortcut-start">הפעלת התראות</button>
-    <button type="button" id="notify-later">לא עכשיו</button>
-    <button type="button" id="notify-never">לא תודה</button>
+    <button type="button" id="notify-later" class="install-later">לא עכשיו</button>
+    <button type="button" id="notify-never" class="install-later">לא תודה</button>
   </div>
   <p id="notify-msg" class="alerts-msg" hidden></p>
 </aside>
-<div id="seasonal-cards"></div>
-<div class="today" id="today-banner">
-  <p class="date"></p>
-  <p class="status"></p>
-  <p class="extra" hidden></p>
-</div>
 <details class="hub-halacha" id="halacha-yomit">
   <summary>הלכה יומית</summary>
   <p class="halacha-title" id="halacha-title"></p>
@@ -242,12 +248,6 @@ try { if (sessionStorage.getItem("tefila-splash") === "1") document.documentElem
   </div>
   <p class="mode-status" id="mode-status"></p>
 </div>
-<p class="z-strip" id="next-zman"></p>
-<nav class="cards" aria-label="התפילות">
-  <a id="card-shacharit" href="shacharit.html"><span data-mode-label="שחרית">שחרית</span><span class="now-tag">עכשיו</span></a>
-  <a id="card-mincha" href="mincha.html"><span data-mode-label="מנחה">מנחה</span><span class="now-tag">עכשיו</span></a>
-  <a id="card-arvit" href="arvit.html"><span data-mode-label="ערבית">ערבית</span><span class="now-tag">עכשיו</span></a>
-</nav>
 <h2 class="hub-h">זמנים</h2>
 <nav class="cards small" aria-label="זמנים">
   <a href="zmanim.html">זמני היום</a>
@@ -259,6 +259,9 @@ try { if (sessionStorage.getItem("tefila-splash") === "1") document.documentElem
   <a href="../brachot/meein-shalosh.html">מעין שלוש</a>
   <a href="../brachot/birkat-hamazon.html">ברכת המזון</a>
   <a href="../brachot/birkat-haderech.html">ברכת הדרך</a>
+  <a href="ma-mevarchim.html">מה מברכים?</a>
+  <a href="havdalah.html">הבדלה</a>
+  <a href="kriat-shema-al-hamita.html">קריאת שמע על המיטה</a>
 </nav>
 <section id="settings-hub" class="settings-hub" aria-labelledby="settings-heading">
   <h2 class="hub-h" id="settings-heading">הגדרות</h2>
@@ -294,6 +297,7 @@ try { if (sessionStorage.getItem("tefila-splash") === "1") document.documentElem
       <button type="button" id="alert-test" class="shortcut-btn shortcut-end">התראה לדוגמה</button>
     </div>
   </details>
+  <p class="stats-note" id="stats-note">לשיפור הסידור נאספת סטטיסטיקת שימוש אנונימית: מזהה אקראי של המכשיר, סוג מערכת ההפעלה והדפים שנפתחו (וכן Cloudflare Web Analytics). הסטטיסטיקה אינה כוללת שם, טלפון או מיקום.</p>
 </section>
 <p class="improve-foot"><a href="https://wa.me/972546667898?text=%D7%A9%D7%9C%D7%95%D7%9D%2C%20%D7%99%D7%A9%20%D7%9C%D7%99%20%D7%A8%D7%A2%D7%99%D7%95%D7%9F%2F%D7%91%D7%A7%D7%A9%D7%94%20%D7%9C%D7%A9%D7%99%D7%A4%D7%95%D7%A8%20%D7%A1%D7%99%D7%93%D7%95%D7%A8%20%D7%A2%D7%93-%D7%99-%D7%90%D7%9C%3A" target="_blank" rel="noopener"><span class="improve-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 1.8a8.2 8.2 0 0 1 7 12.5 8.2 8.2 0 0 1-9.9 2.7l-.4-.2-3 .8.8-2.9-.2-.4A8.2 8.2 0 0 1 12 3.8zm-3.2 5.3c-.2 0-.5.1-.6.4-.2.3-.6.8-.6 1.9s.6 2.2.7 2.3c.1.2 1.2 1.9 3 2.6 1.5.6 1.8.5 2.1.5.3 0 1-.4 1.2-.8.2-.4.2-.7.1-.8l-.6-.3-1-.5c-.1 0-.2 0-.3.1l-.4.5c-.1.1-.2.1-.3.1s-.3-.1-.6-.3c-.6-.3-1-1-1.1-1.1 0-.1 0-.2.1-.3l.3-.4.1-.2c0-.1 0-.2 0-.2l-.3-.6c-.2-.3-.3-.3-.5-.3z"/></svg></span><span class="improve-foot-text">רעיון לשיפור? כתבו לנו בווטסאפ</span></a></p>
 </main>
@@ -305,11 +309,11 @@ try { if (sessionStorage.getItem("tefila-splash") === "1") document.documentElem
   <button type="button" id="install-close" class="install-later">סגירה</button>
 </dialog>
 <a id="now-fab" class="now-fab" href="shacharit.html" aria-label="שחרית עכשיו" hidden><span id="now-fab-text">שחרית</span><span class="now-fab-sub">עכשיו ←</span></a>
-<script src="install.js?v=80"></script>
-<script src="alerts.js?v=80"></script>
-<script src="shortcuts.js?v=80"></script>
-<script src="controls.js?v=80"></script>
-<script src="credit.js?v=80"></script>
-<script type="module" src="hub.mjs?v=80"></script>
+<script src="install.js?v=81"></script>
+<script src="alerts.js?v=81"></script>
+<script src="shortcuts.js?v=81"></script>
+<script src="controls.js?v=81"></script>
+<script src="credit.js?v=81"></script>
+<script type="module" src="hub.mjs?v=81"></script>
 </body>
 </html>

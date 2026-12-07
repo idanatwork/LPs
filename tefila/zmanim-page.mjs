@@ -1,6 +1,6 @@
 import { HDate, Location, Zmanim, months } from "@hebcal/core";
-import { civilWeekday, statusForHDate } from "./day-status.mjs?v=80";
-import { ORANIT, ZMAN_ROWS, computeFromSun, formatHM } from "./zmanim-calc.mjs";
+import { civilWeekday, statusForHDate } from "./day-status.mjs?v=81";
+import { ORANIT, ZMAN_ROWS, computeFromSun, formatHM } from "./zmanim-calc.mjs?v=81";
 
 const input = document.getElementById("z-date");
 const list = document.getElementById("z-list");

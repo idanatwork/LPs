@@ -7,7 +7,7 @@
  * from candle lighting until sunset; every other page locks at candle lighting.
  */
 import { HDate, Location, Zmanim, months } from "@hebcal/core";
-import { ORANIT, computeFromSun, formatHM } from "./zmanim-calc.mjs?v=80";
+import { ORANIT, computeFromSun, formatHM } from "./zmanim-calc.mjs?v=81";
 
 const TZ = ORANIT.tz;
 const LOCK_ID = "siddur-shabbat-lock";
@@ -116,6 +116,32 @@ export function isMinchaPage() {
   return /\/mincha\.html$/.test(location.pathname || "");
 }
 
+/** v81: Yom Tov on Shabbat names both (e.g. "שבת שלום וחג שמח" + heading "ראש השנה"). */
+export function greetingFor(day) {
+  if (!day) return "";
+  const yk = day.chag === "יום הכיפורים";
+  if (day.shabbat && day.chag) return yk ? "שבת שלום וגמר חתימה טובה" : "שבת שלום וחג שמח";
+  if (day.shabbat) return "שבת שלום";
+  return yk ? "גמר חתימה טובה" : "חג שמח";
+}
+
+function chagUntilWord(chag) {
+  if (chag === "ראש השנה") return "ראש השנה";
+  if (chag === "יום הכיפורים") return "הצום";
+  if (chag === "שמיני עצרת שמחת תורה" || chag === "שביעי של פסח") return "החג";
+  return chag || "החג";
+}
+
+export function untilLabelFor(last) {
+  if (!last) return "במוצאי החג";
+  if (last.shabbat && last.chag) {
+    const w = last.chag === "יום הכיפורים" ? "יום הכיפורים" : chagUntilWord(last.chag);
+    return "במוצאי שבת ו" + w;
+  }
+  if (last.shabbat) return "במוצאי שבת";
+  return "במוצאי " + chagUntilWord(last.chag);
+}
+
 export function evaluateLock(now, opts) {
   const when = now instanceof Date ? now : new Date();
   const mincha = opts && typeof opts.mincha === "boolean" ? opts.mincha : isMinchaPage();
@@ -130,15 +156,9 @@ export function evaluateLock(now, opts) {
 
   const current = [...period.days].reverse().find((day) => when >= day.start) || period.days[0];
   const last = period.days[period.days.length - 1];
-  const greeting = current.shabbat ? "שבת שלום" : (current.chag === "יום הכיפורים" ? "גמר חתימה טובה" : "חג שמח");
-  const heading = current.shabbat ? "" : current.chag;
-  let untilLabel = "במוצאי החג";
-  if (last.shabbat) untilLabel = "במוצאי שבת";
-  else if (last.chag === "ראש השנה") untilLabel = "במוצאי ראש השנה";
-  else if (last.chag === "יום הכיפורים") untilLabel = "במוצאי הצום";
-  else if (last.chag === "שמיני עצרת שמחת תורה") untilLabel = "במוצאי החג";
-  else if (last.chag === "שביעי של פסח") untilLabel = "במוצאי החג";
-  else if (last.chag) untilLabel = "במוצאי " + last.chag;
+  const greeting = greetingFor(current);
+  const heading = current.chag || "";
+  const untilLabel = untilLabelFor(last);
 
   return {
     locked: true,
@@ -156,7 +176,8 @@ export function evaluateLock(now, opts) {
 function lockDocument() {
   if (typeof document === "undefined") return null;
   let el = document.getElementById(LOCK_ID);
-  if (el) return el;
+  if (el && !el.hasAttribute("data-fallback")) return el;
+  if (el && el.parentNode) el.parentNode.removeChild(el);
   el = document.createElement("div");
   el.id = LOCK_ID;
   el.className = "siddur-lock";
@@ -233,7 +254,11 @@ export function applyLock(now) {
 
 export function startLockWatcher(getNow) {
   const nowFn = typeof getNow === "function" ? getNow : function () { return new Date(); };
-  const tick = function () { applyLock(nowFn()); };
+  const tick = function () {
+    applyLock(nowFn());
+    /* v81: tells boot.js the real lock ran, so its fail-closed fallback stands down. */
+    if (typeof window !== "undefined") window.tefilaLockReady = true;
+  };
   tick();
   setInterval(tick, 60 * 1000);
   if (typeof document !== "undefined") {

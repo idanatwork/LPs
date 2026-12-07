@@ -3,6 +3,15 @@ import { dueAlerts, PRAYERS, ORANIT, subKey, prayerPayload, timesForRecord, isSh
 
 const ALLOWED_ORIGIN = "https://idanatwork.github.io";
 
+/* v81: KV holds subscriptions (sha256 hex of the endpoint) next to visit stats
+ * ("device:<uuid>"), rate limits and run metadata. Loops skip the non-subscription
+ * keys by name, without reading them. */
+const NON_SUBSCRIPTION_PREFIXES = ["device:", "meta:", "ratelimit:"];
+export const LAST_RUN_KEY = "meta:lastRun";
+export function isSubscriptionKeyName(name) {
+  return typeof name === "string" && !NON_SUBSCRIPTION_PREFIXES.some((p) => name.startsWith(p));
+}
+
 function corsHeaders(req) {
   const origin = req.headers.get("Origin");
   if (origin !== ALLOWED_ORIGIN) return {};
@@ -84,9 +93,22 @@ async function handleSubscribe(req, env) {
   }
   if (!validSubscription(body.subscription)) return json(req, { error: "invalid subscription" }, 400);
   const key = await subKey(body.subscription.endpoint);
-  const existing = await env.SUBSCRIPTIONS_KV.get(key, { type: "json" });
+  let existing = await env.SUBSCRIPTIONS_KV.get(key, { type: "json" });
+  /* v81: the service worker re-subscribes on "pushsubscriptionchange" and sends the old
+   * endpoint; carry the reader's settings over to the new subscription. */
+  let previousKey = null;
+  if (typeof body.previousEndpoint === "string" && /^https:\/\//.test(body.previousEndpoint) &&
+      body.previousEndpoint !== body.subscription.endpoint) {
+    previousKey = await subKey(body.previousEndpoint);
+    const previous = await env.SUBSCRIPTIONS_KV.get(previousKey, { type: "json" });
+    if (previous && !existing) {
+      existing = previous;
+      if (!body.alerts) body = { ...body, alerts: previous.alerts, lat: previous.lat, lng: previous.lng ?? previous.lon, tz: previous.tz };
+    }
+  }
   const record = normalizeRecord(body, existing);
   await env.SUBSCRIPTIONS_KV.put(key, JSON.stringify(record));
+  if (previousKey && previousKey !== key) await env.SUBSCRIPTIONS_KV.delete(previousKey);
   return json(req, { ok: true, key });
 }
 
@@ -123,10 +145,13 @@ async function sendPush(env, subscription, prayer, ttl = 60 * 60) {
 export async function runSchedule(env, now, opts = {}) {
   const sent = [];
   const errors = [];
+  let pruned = 0;
+  const send = typeof opts.send === "function" ? opts.send : sendPush;
   let cursor;
   do {
     const page = await env.SUBSCRIPTIONS_KV.list({ cursor, limit: 1000 });
     for (const key of page.keys) {
+      if (!isSubscriptionKeyName(key.name)) continue;
       const record = await env.SUBSCRIPTIONS_KV.get(key.name, { type: "json" });
       if (!record || !validSubscription(record.subscription)) continue;
       let kinds;
@@ -157,9 +182,11 @@ export async function runSchedule(env, now, opts = {}) {
       for (const kind of kinds) {
         try {
           // TTL never reaches past candle lighting, so a late delivery cannot land on Shabbat / Yom Tov.
-          const res = await sendPush(env, record.subscription, prayerPayload(kind, times, alerts, tz), pushTtl(record, now));
+          const res = await send(env, record.subscription, prayerPayload(kind, times, alerts, tz), pushTtl(record, now));
           if (res.status === 404 || res.status === 410) {
+            // Gone at the push service: prune the dead subscription.
             await env.SUBSCRIPTIONS_KV.delete(key.name);
+            pruned++;
             sent.push({ key: key.name, kind, status: res.status, deleted: true });
             changed = false;
             break;
@@ -181,7 +208,32 @@ export async function runSchedule(env, now, opts = {}) {
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
-  return { sent, errors, now: now.toISOString() };
+  return { sent, errors, pruned, now: now.toISOString() };
+}
+
+/** v81: monitoring. Saves a small summary of the cron run in KV ("meta:lastRun").
+ * To stay well inside the KV free-tier write budget it writes only when the run sent,
+ * failed or pruned something, plus one heartbeat an hour. */
+export async function recordLastRun(env, result, now, opts = {}) {
+  const ok = (result.sent || []).filter((s) => !s.deleted).length;
+  const failed = (result.errors || []).length;
+  const pruned = result.pruned || 0;
+  const heartbeat = now.getUTCMinutes() < 5;
+  if (!opts.always && !ok && !failed && !pruned && !heartbeat) return null;
+  const summary = {
+    ts: now.toISOString(),
+    sent: ok,
+    failed,
+    pruned,
+    errors: (result.errors || []).slice(0, 10).map((e) => ({
+      kind: e.kind || null,
+      status: e.status || null,
+      error: e.error ? String(e.error).slice(0, 200) : null,
+    })),
+  };
+  if (failed || ok || pruned) console.log("tefila cron", JSON.stringify(summary));
+  await env.SUBSCRIPTIONS_KV.put(LAST_RUN_KEY, JSON.stringify(summary));
+  return summary;
 }
 
 
@@ -268,7 +320,7 @@ async function handleBroadcast(req, env) {
   do {
     const page = await env.SUBSCRIPTIONS_KV.list({ cursor, limit: 1000 });
     for (const key of page.keys) {
-      if (key.name.startsWith("ratelimit:")) continue;
+      if (!isSubscriptionKeyName(key.name)) continue;
       const record = await env.SUBSCRIPTIONS_KV.get(key.name, { type: "json" });
       if (!record || !record.subscription || !record.subscription.endpoint) continue;
       const lat = Number(record.lat) || ORANIT.lat;
@@ -414,6 +466,13 @@ export default {
     return new Response("Not found", { status: 404 });
   },
   async scheduled(_event, env) {
-    await runSchedule(env, new Date());
+    const now = new Date();
+    let result;
+    try {
+      result = await runSchedule(env, now);
+    } catch (err) {
+      result = { sent: [], errors: [{ error: "runSchedule: " + String(err) }], pruned: 0 };
+    }
+    try { await recordLastRun(env, result, now); } catch (err) { console.error("lastRun write failed", String(err)); }
   },
 };

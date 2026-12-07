@@ -1,8 +1,8 @@
 import { Location, Zmanim } from "@hebcal/core";
-import { activeService, hebrewNow, statusForHDate } from "./day-status.mjs?v=80";
-import { ORANIT, computeFromSun, formatHM } from "./zmanim-calc.mjs";
-import { halachaForHDate } from "./halacha-yomit.mjs?v=80";
-import { markDone, seasonalItems } from "./seasonal.mjs?v=80";
+import { activeService, hebrewNow, statusForHDate } from "./day-status.mjs?v=81";
+import { ORANIT, computeFromSun, formatHM } from "./zmanim-calc.mjs?v=81";
+import { halachaForHDate } from "./halacha-yomit.mjs?v=81";
+import { markDone, seasonalItems } from "./seasonal.mjs?v=81";
 
 function paintHub() {
   const now = new Date();
@@ -127,6 +127,9 @@ function refreshHub() {
   paintHub();
 }
 
-paintHub();
+try { paintHub(); } finally {
+  /* v81: blocks below the prayer cards were hidden until the hub painted (no layout shift). */
+  document.documentElement.classList.remove("hub-pending");
+}
 document.addEventListener("visibilitychange", refreshHub);
 window.addEventListener("pageshow", refreshHub);

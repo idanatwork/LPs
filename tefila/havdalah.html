@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta name="tefila-build" content="81">
+<meta charset="utf-8">
+<link rel="icon" href="../brachot/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../brachot/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../brachot/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../brachot/apple-touch-icon.png" sizes="180x180">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="סידור עד-י-אל">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" id="theme-color" content="#DACCB2">
+<link rel="manifest" href="havdalah.webmanifest">
+<link rel="preload" href="fonts/frank-ruhl-libre-hebrew.woff2?v=81" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./tefila.css?v=81">
+<link rel="stylesheet" href="./accent.css?v=81">
+<title>הבדלה</title>
+<meta name="description" content="סדר הבדלה במוצאי שבת בנוסח עדות המזרח, עם הלכות קצרות לפי פסקי מרן הרב עובדיה יוסף. סידור עד-י-אל.">
+<script type="importmap">
+{
+  "imports": {
+    "@hebcal/core": "./vendor/hebcal-core.js"
+  }
+}
+</script>
+<script src="./boot.js?v=81"></script>
+  <script src="./stats.js?v=81"></script>
+<script nomodule>
+(function () {
+  var root = document.documentElement;
+  if (root.classList.contains("siddur-lock-pending") && !root.classList.contains("siddur-locked")) {
+    root.classList.remove("siddur-lock-pending");
+  }
+})();
+</script>
+<script type="module" src="./shabbat-lock.mjs?v=81"></script>
+
+</head>
+<body class="siddur-frame">
+
+
+<header class="bar">
+  <p class="bsd">בס״ד</p>
+  <div class="brand"><a class="home-btn" href="./" aria-label="בית"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg><span>בית</span></a><p class="header-date" id="header-date"></p><strong role="heading" aria-level="1">הבדלה</strong></div>
+  <div class="szs">
+    <div class="accent-pop"><button type="button" id="accent-toggle" aria-expanded="false" aria-label="צבע הדגשה"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="7" cy="8" r="3" fill="currentColor"/><circle cx="16.5" cy="8" r="3" fill="currentColor" opacity=".45"/><circle cx="11.8" cy="16" r="3" fill="currentColor" opacity=".75"/></svg></button><div class="accent-menu" hidden role="listbox" aria-label="צבעים"><button type="button" role="option" data-set-accent="gold" aria-label="זהב"></button><button type="button" role="option" data-set-accent="blue" aria-label="כחול"></button><button type="button" role="option" data-set-accent="olive" aria-label="ירוק זית"></button><button type="button" role="option" data-set-accent="bordeaux" aria-label="בורדו"></button><button type="button" role="option" data-set-accent="purple" aria-label="סגול"></button><button type="button" role="option" data-set-accent="turquoise" aria-label="פירוז"></button></div></div>
+    <button type="button" id="theme-toggle" aria-label="מצב כהה"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M21 14.5A8.5 8.5 0 0 1 9.5 3a7 7 0 1 0 11.5 11.5z"/></svg><svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></g></svg></button>
+    <button type="button" id="font-dec" aria-label="הקטן אות">א−</button>
+    <button type="button" id="font-inc" aria-label="הגדל אות">א+</button>
+  </div>
+</header>
+<main>
+<p class="kicker">סדר הבדלה — מוצאי שבת</p>
+<div class="sep"></div>
+<div class="today" id="today-banner"><p class="date"></p><p class="status"></p><p class="extra" hidden></p></div>
+<details class="add" open><summary>הלכות קצרות</summary>
+<p class="note">סדר הברכות: יין, בשמים, נר, הבדלה (סימן: יבנ״ה). (<a href="https://www.yalkut.info/2014/04/09/סימן-רצו-דיני-הבדלה-על-היין/" target="_blank" rel="noopener">ילקוט יוסף סימן רצו, סעיף א</a>)</p>
+<p class="note">מבדילים על יין או מיץ ענבים. אין מבדילים על קפה, תה, מיץ הדרים או משקה קל; כשאין יין בעיר מבדילים על ״חמר מדינה״ כגון בירה. (<a href="https://www.yalkut.info/2014/04/09/סימן-רצו-דיני-הבדלה-על-היין/" target="_blank" rel="noopener">ילקוט יוסף סימן רצו, סעיף ח</a>)</p>
+<p class="note">הכוס שלמה, לא שבורה ולא סדוקה, והיין שבה לא ״פגום״ (שלא שתו ממנו). מותר להבדיל בכוס חד־פעמית. (<a href="https://www.yalkut.info/2014/04/09/סימן-רצו-דיני-הבדלה-על-היין/" target="_blank" rel="noopener">ילקוט יוסף סימן רצו, סעיפים ד–ה</a>)</p>
+<p class="note">המבדיל והשומעים היוצאים בהבדלתו יושבים. (<a href="https://www.yalkut.info/2014/04/09/סימן-רצו-דיני-הבדלה-על-היין/" target="_blank" rel="noopener">ילקוט יוסף סימן רצו, סעיף י</a>)</p>
+<p class="note">אוחזים את הכוס ביד ימין ואת הבשמים בשמאל ומברכים הגפן; מעבירים את הכוס לשמאל ואת הבשמים לימין ומברכים על הבשמים; מברכים על האש; מחזירים את הכוס לימין ומברכים המבדיל. (<a href="https://www.yalkut.info/2014/04/09/סימן-רצו-דיני-הבדלה-על-היין/" target="_blank" rel="noopener">ילקוט יוסף סימן רצו, סעיף יא</a>)</p>
+<p class="note">בשמים: על מין עץ (הדס, ורד, ציפורן) — ״בורא עצי בשמים״; על מין עשב (נרקיס) — ״בורא עשבי בשמים״; על מה שאינו עץ ולא עשב, או כשמסופקים — ״בורא מיני בשמים״, שעל כולם אם אמר ״מיני בשמים״ יצא. (<a href="https://www.yalkut.info/2020/07/12/סימן-רטז-דיני-ברכת-הריח/" target="_blank" rel="noopener">ילקוט יוסף סימן רטז, סעיפים ג, ה</a>)</p>
+<p class="note">נר: מצווה מן המובחר לברך על אבוקה, ואם אין — מקרבים שני נרות או שני גפרורים זה לזה. אין מברכים ״בורא מאורי האש״ על אור חשמל או על נר המכוסה בזכוכית. בשעת הברכה כופפים את ראשי אצבעות יד ימין לתוך הכף ומסתכלים בכפות הידיים ובאצבעות. (<a href="https://www.yalkut.info/2014/04/09/סימן-חצר-רצח-דיני-נר-להבדלה/" target="_blank" rel="noopener">ילקוט יוסף סימן רצח, סעיפים ד–ז</a>)</p>
+<p class="note">שותים לכתחילה רביעית, ולפחות רוב רביעית, ומברכים אחריה ברכה מעין שלוש. (<a href="https://www.yalkut.info/2014/04/09/סימן-רצו-דיני-הבדלה-על-היין/" target="_blank" rel="noopener">ילקוט יוסף סימן רצו, סעיף יח</a>)</p>
+<p class="note">נשים חייבות בהבדלה. (<a href="https://www.yalkut.info/2014/04/09/סימן-רצו-דיני-הבדלה-על-היין/" target="_blank" rel="noopener">ילקוט יוסף סימן רצו, סעיף יג</a>)</p>
+<p class="note">אין יוצאים ידי חובת הבדלה בשמיעה בטלפון או ברדיו. (<a href="https://www.yalkut.info/2014/04/09/סימן-רצו-דיני-הבדלה-על-היין/" target="_blank" rel="noopener">ילקוט יוסף סימן רצו, סעיף כב</a>)</p>
+<p class="note">משחשכה אין אוכלים ואין שותים (חוץ ממים) עד ההבדלה על הכוס. (<a href="https://www.yalkut.info/2014/04/09/סימן-רצט-מלאכה-קודם-ההבדלה/" target="_blank" rel="noopener">ילקוט יוסף סימן רצט, סעיף א</a>)</p>
+<p class="note">אין עושים מלאכה לפני ההבדלה. מי שהבדיל בתפילה (״אתה חוננתנו״) — מותר; ומי שלא התפלל ערבית, כגון נשים שאינן רגילות בכך, אומר ״ברוך המבדיל בין קודש לחול״ לפני שעושה מלאכה. (<a href="https://www.yalkut.info/2014/04/09/סימן-רצט-מלאכה-קודם-ההבדלה/" target="_blank" rel="noopener">ילקוט יוסף סימן רצט, סעיף ג</a>)</p>
+<p class="note">במוצאי יום טוב שאינו מוצאי שבת אין מברכים על הבשמים ועל הנר (הוראת הסידור, <a href="https://www.sefaria.org/Siddur_Edot_HaMizrach%2C_Havdalah%2C_Havdala" target="_blank" rel="noopener">ספריא</a>). גם במוצאי שבת שנכנס בו יום טוב, ובמוצאי יום הכיפורים, אין מברכים על הבשמים (<a href="https://ph.yhb.org.il/01-08-05/" target="_blank" rel="noopener">פניני הלכה, שבת ח, ה</a>).</p>
+</details>
+<h2>פסוקים לפני ההבדלה</h2>
+<p class="note">נוהגים לומר פסוקים לסימן טוב לפני ההבדלה. (<a href="https://www.yalkut.info/2014/04/09/סימן-רצו-דיני-הבדלה-על-היין/" target="_blank" rel="noopener">ילקוט יוסף סימן רצו, סעיף ב</a>)</p>
+<p class="t">רִאשׁ֥וֹן לְצִיּ֖וֹן הִנֵּ֣ה הִנָּ֑ם וְלִירוּשָׁלִַ֖ם מְבַשֵּׂ֥ר אֶתֵּֽן: אַֽל־תִּשְׂמְחִ֤י אֹיַ֙בְתִּי֙ לִ֔י כִּ֥י נָפַ֖לְתִּי קָ֑מְתִּי כִּֽי־אֵשֵׁ֣ב בַּחֹ֔שֶׁךְ יְהֹוָ֖ה א֥וֹר לִֽי׃ לַיְּהוּדִ֕ים הָֽיְתָ֥ה אוֹרָ֖ה וְשִׂמְחָ֑ה וְשָׂשֹׂ֖ן וִיקָֽר׃ וַיְהִ֥י דָוִ֛ד לְכׇל־דְּרָכָ֖ו מַשְׂכִּ֑יל וַיהֹוָ֖ה עִמּֽוֹ׃ וְנֹ֕חַ מָ֥צָא חֵ֖ן בְּעֵינֵ֥י יְהֹוָֽה׃ כֵּן נִמְצָא חֵן וְתִמְצְאוּ חֵן וְשֵׂכֶל טוֹב בְּעֵינֵי אֱלֹהִים וְאָדָם:</p>
+<p class="t">ק֥וּמִי א֖וֹרִי כִּ֣י בָ֣א אוֹרֵ֑ךְ וּכְב֥וֹד יְהֹוָ֖ה עָלַ֥יִךְ זָרָֽח׃ כִּֽי־הִנֵּ֤ה הַחֹ֙שֶׁךְ֙ יְכַסֶּה־אֶ֔רֶץ וַעֲרָפֶ֖ל לְאֻמִּ֑ים וְעָלַ֙יִךְ֙ יִזְרַ֣ח יְהֹוָ֔ה וּכְבוֹד֖וֹ עָלַ֥יִךְ יֵרָאֶֽה׃</p>
+<p class="note">לוקח את הכוס ביד ימין ואת הבשמים בשמאל, ואומר:</p>
+<p class="t">כּוֹס־יְשׁוּע֥וֹת אֶשָּׂ֑א וּבְשֵׁ֖ם יְהֹוָ֣ה אֶקְרָֽא׃</p>
+<p class="t">אָנָּ֣א יְ֭הֹוָה הוֹשִׁ֘יעָ֥ה נָּ֑א, אָנָּ֣א יְ֭הֹוָה הוֹשִׁ֘יעָ֥ה נָּ֑א:</p>
+<p class="t">אָנָּ֥א יְ֝הֹוָ֗ה הַצְלִ֘יחָ֥ה נָֽא. אָֽנָּ֥א יְ֝הֹוָ֗ה הַצְלִ֘יחָ֥ה נָֽא׃</p>
+<p class="t">הַצְלִיחֵֽנוּ, הַצְלִֽיחַ דְּרָכֵֽינוּ, הַצְלִֽיחַ לִמּוּדֵֽינוּ, וּשְׁלַח בְּרָכָה רְוָחָה וְהַצְלָחָה בְּכָל־מַעֲשֵׂה יָדֵֽינוּ, כְּדִכְתִיב יִשָּׂ֣א בְ֭רָכָה מֵאֵ֣ת יְהֹוָ֑ה וּ֝צְדָקָ֗ה מֵאֱלֹהֵ֥י יִשְׁעֽוֹ: לַיְּהוּדִ֕ים הָֽיְתָ֥ה אוֹרָ֖ה וְשִׂמְחָ֑ה וְשָׂשֹׂ֖ן וִיקָֽר׃ וּכְתִיב וַיְהִ֥י דָוִ֛ד לְכׇל־דְּרָכָ֖ו מַשְׂכִּ֑יל וַיהֹוָ֖ה עִמּֽוֹ׃ כֵּן יִהְיֶה עִמָּֽנוּ:</p>
+<h2>ברכות ההבדלה</h2>
+<p class="note">המבדיל אומר ״סברי מרנן״ והשומעים עונים ״לחיים״. (<a href="https://www.yalkut.info/2014/04/09/סימן-רצו-דיני-הבדלה-על-היין/" target="_blank" rel="noopener">ילקוט יוסף סימן רצו, סעיף ג</a>)</p>
+<p class="t">סַבְרִי מָרָנָן.</p>
+<p class="note">והשומעים עונים:</p>
+<p class="t">לְחַיִּים.</p>
+<h3>יין</h3>
+<p class="t">בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם, בּוֹרֵא פְּרִי הַגֶּֽפֶן:</p>
+<h3>בשמים</h3>
+<p class="note">מעביר את הכוס ליד שמאל ואת הבשמים לימין. מברך לפי סוג הבשמים (ראו בהלכות למעלה):</p>
+<p class="t">בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם, בּוֹרֵא עֲצֵי בְשָׂמִים:</p>
+<p class="note">או:</p>
+<p class="t">בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם, בּוֹרֵא עִשְׂבֵּי בְשָׂמִים:</p>
+<p class="note">או:</p>
+<p class="t">בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם, בּוֹרֵא מִינֵי בְשָׂמִים:</p>
+<h3>נר</h3>
+<p class="note">כשיברך על הנר, יכוף ראשי אצבעותיו הימנים אל תוך כפו, ויהיה הגודל מכוסה תחת הארבע אצבעות, ויהיו נכפפים לפני הנר ולפני האדם עצמו (בא&quot;ח ש&quot;ב ויצא הט&quot;ו)</p>
+<p class="t">בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם, בּוֹרֵא מְאוֹרֵי הָאֵשׁ:</p>
+<h3>הבדלה</h3>
+<p class="note">מחזיר את הכוס ליד ימין ומברך:</p>
+<p class="t">בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵֽינוּ מֶלֶֽךְ הָעוֹלָם, הַמַּבְדִּיל בֵּין קֹֽדֶשׁ לְחוֹל, וּבֵין אוֹר לְחֹֽשֶׁךְ, וּבֵין יִשְׂרָאֵל לָעַמִּים, וּבֵין יוֹם הַשְּׁבִיעִי לְשֵֽׁשֶׁת יְמֵי הַמַּעֲשֶׂה. בָּרוּךְ אַתָּה יְהֹוָה, הַמַּבְדִּיל בֵּין קֹֽדֶשׁ לְחוֹל:</p>
+<p class="note">שותה מהכוס, לכתחילה רביעית, ומברך ברכה מעין שלוש: <a href="../brachot/meein-shalosh.html">ברכה מעין שלוש ←</a></p>
+<p class="src">נוסח: <a href="https://www.sefaria.org/Siddur_Edot_HaMizrach%2C_Havdalah%2C_Havdala" target="_blank" rel="noopener">סידור עדות המזרח, ספריא</a> · הלכות: <a href="https://www.yalkut.info/2014/04/09/סימן-רצו-דיני-הבדלה-על-היין/" target="_blank" rel="noopener">ילקוט יוסף סימן רצו</a> · <a href="https://www.yalkut.info/2014/04/09/סימן-חצר-רצח-דיני-נר-להבדלה/" target="_blank" rel="noopener">ילקוט יוסף סימן רצח</a> · <a href="https://www.yalkut.info/2020/07/12/סימן-רטז-דיני-ברכת-הריח/" target="_blank" rel="noopener">ילקוט יוסף סימן רטז</a> · <a href="https://ph.yhb.org.il/01-08-05/" target="_blank" rel="noopener">פניני הלכה, שבת ח, ה</a></p>
+</main>
+<script src="./controls.js?v=81"></script>
+<script src="./credit.js?v=81"></script>
+<script type="module" src="./bracha-page.mjs?v=81"></script>
+</body>
+</html>

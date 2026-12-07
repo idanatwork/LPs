@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta name="tefila-build" content="81">
+<meta charset="utf-8">
+<link rel="icon" href="../brachot/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../brachot/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../brachot/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../brachot/apple-touch-icon.png" sizes="180x180">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="סידור עד-י-אל">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" id="theme-color" content="#DACCB2">
+<link rel="manifest" href="ma-mevarchim.webmanifest">
+<link rel="preload" href="fonts/frank-ruhl-libre-hebrew.woff2?v=81" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./tefila.css?v=81">
+<link rel="stylesheet" href="./accent.css?v=81">
+<title>מה מברכים?</title>
+<meta name="description" content="חיפוש ברכה ראשונה ואחרונה לכ־60 מאכלים ומשקאות, לפי פסקי מרן הרב עובדיה יוסף בילקוט יוסף. סידור עד-י-אל.">
+<script type="importmap">
+{
+  "imports": {
+    "@hebcal/core": "./vendor/hebcal-core.js"
+  }
+}
+</script>
+<script src="./boot.js?v=81"></script>
+  <script src="./stats.js?v=81"></script>
+<script nomodule>
+(function () {
+  var root = document.documentElement;
+  if (root.classList.contains("siddur-lock-pending") && !root.classList.contains("siddur-locked")) {
+    root.classList.remove("siddur-lock-pending");
+  }
+})();
+</script>
+<script type="module" src="./shabbat-lock.mjs?v=81"></script>
+
+</head>
+<body class="siddur-frame">
+
+
+<header class="bar">
+  <p class="bsd">בס״ד</p>
+  <div class="brand"><a class="home-btn" href="./" aria-label="בית"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg><span>בית</span></a><p class="header-date" id="header-date"></p><strong role="heading" aria-level="1">מה מברכים?</strong></div>
+  <div class="szs">
+    <div class="accent-pop"><button type="button" id="accent-toggle" aria-expanded="false" aria-label="צבע הדגשה"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="7" cy="8" r="3" fill="currentColor"/><circle cx="16.5" cy="8" r="3" fill="currentColor" opacity=".45"/><circle cx="11.8" cy="16" r="3" fill="currentColor" opacity=".75"/></svg></button><div class="accent-menu" hidden role="listbox" aria-label="צבעים"><button type="button" role="option" data-set-accent="gold" aria-label="זהב"></button><button type="button" role="option" data-set-accent="blue" aria-label="כחול"></button><button type="button" role="option" data-set-accent="olive" aria-label="ירוק זית"></button><button type="button" role="option" data-set-accent="bordeaux" aria-label="בורדו"></button><button type="button" role="option" data-set-accent="purple" aria-label="סגול"></button><button type="button" role="option" data-set-accent="turquoise" aria-label="פירוז"></button></div></div>
+    <button type="button" id="theme-toggle" aria-label="מצב כהה"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M21 14.5A8.5 8.5 0 0 1 9.5 3a7 7 0 1 0 11.5 11.5z"/></svg><svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></g></svg></button>
+    <button type="button" id="font-dec" aria-label="הקטן אות">א−</button>
+    <button type="button" id="font-inc" aria-label="הגדל אות">א+</button>
+  </div>
+</header>
+<main>
+<p class="kicker">מה מברכים? — ברכות הנהנין</p>
+<div class="sep"></div>
+<div class="today" id="today-banner"><p class="date"></p><p class="status"></p><p class="extra" hidden></p></div>
+<p class="note">מחפשים מאכל ורואים את הברכה שלפניו ואת הברכה שאחריו, לפי פסקי מרן הרב עובדיה יוסף בילקוט יוסף. ברכה ראשונה מברכים על כל כמות; ברכה אחרונה — אחרי כזית בתוך כדי אכילת פרס, או אחרי רביעית משקה בבת אחת.</p>
+<label class="food-search"><span class="sr-only">חיפוש מאכל</span><input type="search" id="food-q" placeholder="חפשו מאכל: תפוח, במבה, פיצה…" autocomplete="off" enterkeyhint="search"></label>
+<p class="note" id="food-empty" hidden>לא נמצא. נסו מילה אחרת, או עיינו בכללים למטה.</p>
+<ul class="food-list" id="food-list">
+<li class="food" data-k="תפוח עץ תפוחים אגס"><div class="food-head"><strong>תפוח עץ</strong><span class="food-r">בורא פרי העץ</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">פרי האילן שאינו משבעת המינים.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רב-דיני-ברכת-פירות-האילן/" target="_blank" rel="noopener">ילקוט יוסף, סימן רב, ב</a></p></li>
+<li class="food" data-k="תפוז קלמנטינה מנדרינה אשכולית הדרים"><div class="food-head"><strong>תפוז</strong><span class="food-r">בורא פרי העץ</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">פרי האילן שאינו משבעת המינים.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רב-דיני-ברכת-פירות-האילן/" target="_blank" rel="noopener">ילקוט יוסף, סימן רב, ב</a></p></li>
+<li class="food" data-k="ענבים ענב"><div class="food-head"><strong>ענבים</strong><span class="food-r">בורא פרי העץ</span></div>
+<p class="food-a">אחריו: על העץ</p><p class="food-n">משבעת המינים: ברכה אחרונה ״על העץ ועל פרי העץ״ אחרי כזית.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רח-דין-ברכה-מעין-שלש/" target="_blank" rel="noopener">ילקוט יוסף, סימן רח, א</a></p></li>
+<li class="food" data-k="צימוקים צימוק"><div class="food-head"><strong>צימוקים</strong><span class="food-r">בורא פרי העץ</span></div>
+<p class="food-a">אחריו: על העץ</p><p class="food-n">מן הענבים — משבעת המינים.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רח-דין-ברכה-מעין-שלש/" target="_blank" rel="noopener">ילקוט יוסף, סימן רח, א</a></p></li>
+<li class="food" data-k="תמרים תמר"><div class="food-head"><strong>תמרים</strong><span class="food-r">בורא פרי העץ</span></div>
+<p class="food-a">אחריו: על העץ</p><p class="food-n">משבעת המינים. גם תמרים מרוסקים — ״העץ״ (סימן רב, כב).</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רח-דין-ברכה-מעין-שלש/" target="_blank" rel="noopener">ילקוט יוסף, סימן רח, א</a></p></li>
+<li class="food" data-k="תאנים תאנה"><div class="food-head"><strong>תאנים</strong><span class="food-r">בורא פרי העץ</span></div>
+<p class="food-a">אחריו: על העץ</p><p class="food-n">משבעת המינים.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רח-דין-ברכה-מעין-שלש/" target="_blank" rel="noopener">ילקוט יוסף, סימן רח, א</a></p></li>
+<li class="food" data-k="רימון רימונים"><div class="food-head"><strong>רימון</strong><span class="food-r">בורא פרי העץ</span></div>
+<p class="food-a">אחריו: על העץ</p><p class="food-n">משבעת המינים.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רח-דין-ברכה-מעין-שלש/" target="_blank" rel="noopener">ילקוט יוסף, סימן רח, א</a></p></li>
+<li class="food" data-k="זיתים זית"><div class="food-head"><strong>זיתים</strong><span class="food-r">בורא פרי העץ</span></div>
+<p class="food-a">אחריו: על העץ</p><p class="food-n">משבעת המינים.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רח-דין-ברכה-מעין-שלש/" target="_blank" rel="noopener">ילקוט יוסף, סימן רח, א</a></p></li>
+<li class="food" data-k="אגוזים ושקדים אגוז שקד אגוזי מלך פקאן"><div class="food-head"><strong>אגוזים ושקדים</strong><span class="food-r">בורא פרי העץ</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">פירות האילן.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רב-דיני-ברכת-פירות-האילן/" target="_blank" rel="noopener">ילקוט יוסף, סימן רב, ב</a></p></li>
+<li class="food" data-k="קשיו אגוז קשיו"><div class="food-head"><strong>קשיו</strong><span class="food-r">בורא פרי העץ</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">בזמננו נוטעים גם לשם האגוז, ולכן ״העץ״.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, יז</a></p></li>
+<li class="food" data-k="שקדים מסוכרים שקד מצופה סוכר"><div class="food-head"><strong>שקדים מסוכרים</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">נהגו ״שהכל״, כי העיקר הוא הציפוי.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, ז</a></p></li>
+<li class="food" data-k="גרעינים גרעיני אבטיח חמניות"><div class="food-head"><strong>גרעינים</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">גרעיני אבטיח וחמניות.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רב-דיני-ברכת-פירות-האילן/" target="_blank" rel="noopener">ילקוט יוסף, סימן רב, י</a></p></li>
+<li class="food" data-k="בננה בננות"><div class="food-head"><strong>בננה</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">ואם בירך ״העץ״ — בדיעבד יצא. כשאוכל גם פרי עץ, מכוון שלא לפטור את הבננה (סימן רב, ה).</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רג-דיני-ברכת-פירות-הארץ/" target="_blank" rel="noopener">ילקוט יוסף, סימן רג, ג</a></p></li>
+<li class="food" data-k="תות שדה תותים"><div class="food-head"><strong>תות שדה</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">על תותים הגדלים בעץ — ״העץ״.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רג-דיני-ברכת-פירות-הארץ/" target="_blank" rel="noopener">ילקוט יוסף, סימן רג, ב</a></p></li>
+<li class="food" data-k="פפאיה פאפיה"><div class="food-head"><strong>פפאיה</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">דינה כירק.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רג-דיני-ברכת-פירות-הארץ/" target="_blank" rel="noopener">ילקוט יוסף, סימן רג, ד</a></p></li>
+<li class="food" data-k="צבר סברס סאברס"><div class="food-head"><strong>צבר</strong><span class="food-r">בורא פרי העץ</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">ובפעם הראשונה בשנה — גם ״שהחיינו״.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רב-דיני-ברכת-פירות-האילן/" target="_blank" rel="noopener">ילקוט יוסף, סימן רב, כו</a></p></li>
+<li class="food" data-k="חרובים חרוב"><div class="food-head"><strong>חרובים</strong><span class="food-r">בורא פרי העץ</span></div>
+<p class="food-a">אחריו: בורא נפשות</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רב-דיני-ברכת-פירות-האילן/" target="_blank" rel="noopener">ילקוט יוסף, סימן רב, כז</a></p></li>
+<li class="food" data-k="לימון לימונים"><div class="food-head"><strong>לימון</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">לימון חמוץ שנאכל על ידי הדחק — ״שהכל״; חמוץ מאוד שאינו נאכל — אין מברכים; לימון מתוק, או לימון שאוכלים עם סוכר — ״העץ״.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רב-דיני-ברכת-פירות-האילן/" target="_blank" rel="noopener">ילקוט יוסף, סימן רב, כח–כט</a></p></li>
+<li class="food" data-k="רסק תפוחים מחית תפוחים פירה תפוחים"><div class="food-head"><strong>רסק תפוחים</strong><span class="food-r">בורא פרי העץ</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">פרי מרוסק — כברכת הפרי.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רב-דיני-ברכת-פירות-האילן/" target="_blank" rel="noopener">ילקוט יוסף, סימן רב, כב</a></p></li>
+<li class="food" data-k="לדר מישמש מרוסק קמרדין עור"><div class="food-head"><strong>לדר</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">נשתנה שמו וטעמו ונעשה בבישול ובתערובת.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רב-דיני-ברכת-פירות-האילן/" target="_blank" rel="noopener">ילקוט יוסף, סימן רב, כד</a></p></li>
+<li class="food" data-k="קומפוט פירות מבושלים"><div class="food-head"><strong>קומפוט</strong><span class="food-r">בורא פרי העץ</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">כשאוכל מהפירות — כברכת כל פרי, ופוטר את המים; השותה את המים לבדם — ״שהכל״.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רה-דין-ברכת-ירקות/" target="_blank" rel="noopener">ילקוט יוסף, סימן רה, ג</a></p></li>
+<li class="food" data-k="יין ומיץ ענבים יין מיץ ענבים תירוש"><div class="food-head"><strong>יין ומיץ ענבים</strong><span class="food-r">בורא פרי הגפן</span></div>
+<p class="food-a">אחריו: על הגפן</p><p class="food-n">ברכה אחרונה ״על הגפן״ כשישתה רביעית בבת אחת (סימן רח, א).</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רב-דיני-ברכת-פירות-האילן/" target="_blank" rel="noopener">ילקוט יוסף, סימן רב, טו</a></p></li>
+<li class="food" data-k="מיץ פירות מיץ תפוזים מיץ תפוחים מיץ גזר"><div class="food-head"><strong>מיץ פירות</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">כל מיצי הפירות, חוץ מענבים וזיתים. נפשות — כששותה רביעית בבת אחת.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רב-דיני-ברכת-פירות-האילן/" target="_blank" rel="noopener">ילקוט יוסף, סימן רב, יג</a></p></li>
+<li class="food" data-k="מים מים"><div class="food-head"><strong>מים</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">רק כששותה לצמאו. נפשות — אחרי רביעית בבת אחת.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, ט</a></p></li>
+<li class="food" data-k="קפה ותה קפה תה נס"><div class="food-head"><strong>קפה ותה</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: אין, כששותים חם לאט</p><p class="food-n">השותה חם לאט — אינו מברך ברכה אחרונה (סימן רז, ו).</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, טו</a></p></li>
+<li class="food" data-k="בירה בירה שכר"><div class="food-head"><strong>בירה</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">נפשות — כששותה רביעית בבת אחת.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, טו</a></p></li>
+<li class="food" data-k="ערק וקוניאק ערק קוניאק"><div class="food-head"><strong>ערק וקוניאק</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">גם כשנעשו מיין.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רב-דיני-ברכת-פירות-האילן/" target="_blank" rel="noopener">ילקוט יוסף, סימן רב, יט</a></p></li>
+<li class="food" data-k="סילאן ודבש סילאן דבש תמרים דבש דבורים"><div class="food-head"><strong>סילאן ודבש</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רב-דיני-ברכת-פירות-האילן/" target="_blank" rel="noopener">ילקוט יוסף, סימן רב, יג</a></p></li>
+<li class="food" data-k="עגבניה עגבניות"><div class="food-head"><strong>עגבניה</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: בורא נפשות</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רג-דיני-ברכת-פירות-הארץ/" target="_blank" rel="noopener">ילקוט יוסף, סימן רג, י</a></p></li>
+<li class="food" data-k="תפוח אדמה תפוחי אדמה צ׳יפס פירה"><div class="food-head"><strong>תפוח אדמה</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">גם פירה (סימן רב, כב).</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רג-דיני-ברכת-פירות-הארץ/" target="_blank" rel="noopener">ילקוט יוסף, סימן רג, יב</a></p></li>
+<li class="food" data-k="גזר, פלפל, חסה גזר פלפל חסה סלרי כרפס"><div class="food-head"><strong>גזר, פלפל, חסה</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">בין חיים ובין מבושלים.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רה-דין-ברכת-ירקות/" target="_blank" rel="noopener">ילקוט יוסף, סימן רה, א</a></p></li>
+<li class="food" data-k="מלפפון מלפפונים"><div class="food-head"><strong>מלפפון</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">חי — ״האדמה״; מבושל — ״שהכל״.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רה-דין-ברכת-ירקות/" target="_blank" rel="noopener">ילקוט יוסף, סימן רה, א</a></p></li>
+<li class="food" data-k="כרובית ודלעת כרובית דלעת"><div class="food-head"><strong>כרובית ודלעת</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">ירק שדרכו להתבשל: מבושל — ״האדמה״; חי — ״שהכל״.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רה-דין-ברכת-ירקות/" target="_blank" rel="noopener">ילקוט יוסף, סימן רה, א</a></p></li>
+<li class="food" data-k="סלט ירקות סלט"><div class="food-head"><strong>סלט ירקות</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">שלא בתוך הסעודה, אף שנחתכו דק.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רה-דין-ברכת-ירקות/" target="_blank" rel="noopener">ילקוט יוסף, סימן רה, ה</a></p></li>
+<li class="food" data-k="מרק ירקות מרק"><div class="food-head"><strong>מרק ירקות</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: אין, כששותים חם בכף</p><p class="food-n">מרק סמיך, או שיש בו חתיכות ירק. השותה מרק חם בכף — אינו מברך ברכה אחרונה (סימן רז, ז).</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רה-דין-ברכת-ירקות/" target="_blank" rel="noopener">ילקוט יוסף, סימן רה, ד</a></p></li>
+<li class="food" data-k="פלפל ממולא ממולאים"><div class="food-head"><strong>פלפל ממולא</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">ממולא בשר — ״שהכל״; ממולא אורז — ״מזונות״.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רה-דין-ברכת-ירקות/" target="_blank" rel="noopener">ילקוט יוסף, סימן רה, ו</a></p></li>
+<li class="food" data-k="חצילים חציל"><div class="food-head"><strong>חצילים</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: בורא נפשות</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רג-דיני-ברכת-פירות-הארץ/" target="_blank" rel="noopener">ילקוט יוסף, סימן רג, ד</a></p></li>
+<li class="food" data-k="פטריות פטריה כמהין"><div class="food-head"><strong>פטריות</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, ג</a></p></li>
+<li class="food" data-k="פופקורן תירס מנופח"><div class="food-head"><strong>פופקורן</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: בורא נפשות</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רג-דיני-ברכת-פירות-הארץ/" target="_blank" rel="noopener">ילקוט יוסף, סימן רג, ה</a></p></li>
+<li class="food" data-k="במבה במבה"><div class="food-head"><strong>במבה</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">תירס מיוחד שנזרע לשם כך.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רג-דיני-ברכת-פירות-הארץ/" target="_blank" rel="noopener">ילקוט יוסף, סימן רג, ו</a></p></li>
+<li class="food" data-k="חלבה חלווה"><div class="food-head"><strong>חלבה</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רג-דיני-ברכת-פירות-הארץ/" target="_blank" rel="noopener">ילקוט יוסף, סימן רג, ח</a></p></li>
+<li class="food" data-k="בשר, עוף ודגים בשר עוף דגים"><div class="food-head"><strong>בשר, עוף ודגים</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, א</a></p></li>
+<li class="food" data-k="ביצים ביצה חביתה"><div class="food-head"><strong>ביצים</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, א</a></p></li>
+<li class="food" data-k="חלב וגבינה חלב גבינה יוגורט"><div class="food-head"><strong>חלב וגבינה</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, א</a></p></li>
+<li class="food" data-k="שניצל וקציצות שניצל קציצות"><div class="food-head"><strong>שניצל וקציצות</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, ב</a></p></li>
+<li class="food" data-k="פלאפל פלאפל"><div class="food-head"><strong>פלאפל</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">נשתנה שמו וטעמו ויש בו תערובת.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, יח</a></p></li>
+<li class="food" data-k="שוקולד שוקולד"><div class="food-head"><strong>שוקולד</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">ברכה אחרונה רק כשלעס כזית; המוצץ אותו בפיו — אינו מברך לאחריו (סימן רז, יג).</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, ו</a></p></li>
+<li class="food" data-k="רחת לוקום רחת חלקום"><div class="food-head"><strong>רחת לוקום</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">מעמילן תירס או תפוחי אדמה; נפשות — אחרי כזית (סימן רח, יז). אם עשוי מעמילן חיטה — ״מזונות״.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, טז</a></p></li>
+<li class="food" data-k="סוכר סוכר"><div class="food-head"><strong>סוכר</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-a">אחריו: בורא נפשות</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רב-דיני-ברכת-פירות-האילן/" target="_blank" rel="noopener">ילקוט יוסף, סימן רב, כא</a></p></li>
+<li class="food" data-k="ויטמינים ויטמין"><div class="food-head"><strong>ויטמינים</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-n">רק כשיש בהם מתיקות; אם אין — אין מברכים.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, יב</a></p></li>
+<li class="food" data-k="מסטיק גומי לעיסה"><div class="food-head"><strong>מסטיק</strong><span class="food-r">שהכל נהיה בדברו</span></div>
+<p class="food-n">כשיש בו מתיקות או טעם.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, כא</a></p></li>
+<li class="food" data-k="לחם ופיתה לחם פיתה חלה לחמניה"><div class="food-head"><strong>לחם ופיתה</strong><span class="food-r">המוציא לחם מן הארץ</span></div>
+<p class="food-a">אחריו: ברכת המזון</p><p class="food-n">ברכת המזון — אחרי כזית.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-קסח-על-איזה-פת-מברכין/" target="_blank" rel="noopener">ילקוט יוסף, סימן קסח, ב</a></p></li>
+<li class="food" data-k="פיצה פיצה"><div class="food-head"><strong>פיצה</strong><span class="food-r">המוציא לחם מן הארץ</span></div>
+<p class="food-a">אחריו: ברכת המזון</p><p class="food-n">כשהבצק נילוש במים. אם נילוש בחלב וטעמו ניכר — ״מזונות״.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-קסח-על-איזה-פת-מברכין/" target="_blank" rel="noopener">ילקוט יוסף, סימן קסח, ג</a></p></li>
+<li class="food" data-k="בורקס בורקס בצק עלים"><div class="food-head"><strong>בורקס</strong><span class="food-r">בורא מיני מזונות</span></div>
+<p class="food-a">אחריו: על המחיה</p><p class="food-n">מבצק עלים. פשטידה מבצק לחם רגיל שנילוש במים — ״המוציא״.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-קסח-על-איזה-פת-מברכין/" target="_blank" rel="noopener">ילקוט יוסף, סימן קסח, ג</a></p></li>
+<li class="food" data-k="עוגה ועוגיות עוגה עוגיות ביסקוויט רוגלך"><div class="food-head"><strong>עוגה ועוגיות</strong><span class="food-r">בורא מיני מזונות</span></div>
+<p class="food-a">אחריו: על המחיה</p><p class="food-n">הקובע סעודה (כ־216 גרם) — ראו סימן רח, יא.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רח-דין-ברכה-מעין-שלש/" target="_blank" rel="noopener">ילקוט יוסף, סימן רח, א</a></p></li>
+<li class="food" data-k="סופגניה סופגניות"><div class="food-head"><strong>סופגניה</strong><span class="food-r">בורא מיני מזונות</span></div>
+<p class="food-a">אחריו: על המחיה</p><p class="food-n">לכתחילה לא לקבוע סעודה על סופגניות.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, כג</a></p></li>
+<li class="food" data-k="פסטה, קוסקוס ובורגול פסטה איטריות קוסקוס בורגול דייסה"><div class="food-head"><strong>פסטה, קוסקוס ובורגול</strong><span class="food-r">בורא מיני מזונות</span></div>
+<p class="food-a">אחריו: על המחיה</p><p class="food-n">גם כשקבע סעודה עליהם.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רד-דיני-הברכות-על-יתר-המאכלים/" target="_blank" rel="noopener">ילקוט יוסף, סימן רד, כב</a></p></li>
+<li class="food" data-k="אורז מבושל אורז"><div class="food-head"><strong>אורז מבושל</strong><span class="food-r">בורא מיני מזונות</span></div>
+<p class="food-a">אחריו: בורא נפשות</p><p class="food-n">סימן: אמ״ן.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רח-דין-ברכה-מעין-שלש/" target="_blank" rel="noopener">ילקוט יוסף, סימן רח, י</a></p></li>
+<li class="food" data-k="פריכיות אורז פריכיות"><div class="food-head"><strong>פריכיות אורז</strong><span class="food-r">בורא פרי האדמה</span></div>
+<p class="food-a">אחריו: בורא נפשות</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-רח-דין-ברכה-מעין-שלש/" target="_blank" rel="noopener">ילקוט יוסף, סימן רח, י</a></p></li>
+<li class="food" data-k="מצה (אחרי פסח) מצה מצות"><div class="food-head"><strong>מצה (אחרי פסח)</strong><span class="food-r">בורא מיני מזונות</span></div>
+<p class="food-a">אחריו: על המחיה</p><p class="food-n">מנהג הספרדים. הרוצה לקבוע סעודה ולברך ״המוציא״ — רשאי.</p>
+<p class="src"><a href="https://www.yalkut.info/2020/07/12/סימן-קסח-על-איזה-פת-מברכין/" target="_blank" rel="noopener">ילקוט יוסף, סימן קסח, ד</a></p></li>
+</ul>
+<details class="add"><summary>נוסח הברכות</summary>
+<p class="note">על תבשיל מחמשת מיני דגן ועל מאפה ממינים אלה (חוץ מן הלחם), ועל האורז מברך</p><p class="t">בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם, בּוֹרֵא מִינֵי מְזוֹנוֹת:</p><p class="note">על היין מברך</p><p class="t">בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם, בּוֹרֵא פְּרִי הַגֶּֽפֶן:</p><p class="note">על פירות העץ מברך</p><p class="t">בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם, בּוֹרֵא פְּרִי הָעֵץ:</p><p class="note">על פירות האדמה מברך</p><p class="t">בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם, בּוֹרֵא פְּרִי הָאֲדָמָה:</p><p class="note">על דבר שאין גדולו מן הארץ כגון בשר, דגים, חלב, גבינה, וכדומה. וכן על  משקים (חוץ מן היין) מברך</p><p class="t">בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם, שֶׁהַכֹּל נִהְיָה בִּדְבָרוֹ:</p><p class="note">לאחר האכילה אם אכל כזית בכדי אכילת פרס (4 דקות, וי&quot;א 8 דקות), או שתה רביעית בבת אחת על פרות האילן (חוץ מן הז&#x27; מינים), פרות האדמה, ודבר שאין גידולו מן הארץ, מברך</p><p class="t">בָּרוּךְ אַתָּה יְהֹוָה, אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם, בּוֹרֵא נְפָשׁוֹת רַבּוֹת וְחֶסְרוֹנָן עַל כָּל־מַה־שֶּׁבָּרָֽאתָ לְהַחֲיוֹת בָּהֶם נֶֽפֶשׁ כָּל־חָי, בָּרוּךְ חַי הָעוֹלָמִים.</p>
+<p class="note">על פירות שבעת המינים: <a href="../brachot/meein-shalosh.html">ברכה מעין שלוש ←</a></p>
+<p class="src"><a href="https://www.sefaria.org/Siddur_Edot_HaMizrach%2C_Blessings_on_Enjoyments" target="_blank" rel="noopener">סידור עדות המזרח, ספריא</a></p>
+</details>
+<p class="note">במאכלים שלא מופיעים כאן, או במקרה של ספק, כדאי לשאול רב.</p>
+
+</main>
+<script src="./controls.js?v=81"></script>
+<script src="./credit.js?v=81"></script>
+<script type="module" src="./bracha-page.mjs?v=81"></script>
+<script>
+(function(){
+  var q=document.getElementById("food-q"),items=[].slice.call(document.querySelectorAll("#food-list .food")),empty=document.getElementById("food-empty");
+  function norm(s){return (s||"").replace(/[\u0591-\u05C7]/g,"").replace(/[״"׳'\-,]/g," ").replace(/\s+/g," ").trim();}
+  items.forEach(function(li){li._k=norm(li.getAttribute("data-k"));});
+  function run(){var v=norm(q.value),n=0;items.forEach(function(li){var ok=!v||li._k.indexOf(v)>=0;li.hidden=!ok;if(ok)n++;});empty.hidden=n>0;}
+  q.addEventListener("input",run);
+})();
+</script>
+</body>
+</html>

@@ -76,7 +76,23 @@
     return fmt(lat) + "° " + ns + ", " + fmt(lng) + "° " + ew;
   }
 
+  /* v81: keep typed minutes inside each field's min/max, visibly. */
+  function clampField(el) {
+    if (!el || el.type !== "number" || el.value === "") return;
+    var min = el.min !== "" ? Number(el.min) : -Infinity;
+    var max = el.max !== "" ? Number(el.max) : Infinity;
+    var v = Math.round(Number(el.value));
+    if (!isFinite(v)) return;
+    var c = Math.max(min, Math.min(max, v));
+    if (String(c) !== el.value) el.value = String(c);
+  }
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest("#alerts-panel")) clampField(t);
+  });
+
   function readForm(s) {
+    ["alert-shacharit-offset", "alert-mincha-offset", "alert-candles-offset", "alert-arvit-offset"].forEach(function (id) { clampField($(id)); });
     s.shacharit = $("alert-shacharit").checked;
     var when = document.querySelector('input[name="alert-shacharit-when"]:checked');
     s.shacharitWhen = when && when.value === "sunrise" ? "sunrise" : "shema";

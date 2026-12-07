@@ -225,6 +225,18 @@ export function statusForHDate(hd, service) {
       || (service === "mincha" && fast && weekday !== 6),
   };
   if (service === "shacharit" && weekday <= 5) flagsOut["weekday-" + weekday] = true;
+  if (service === "arvit") {
+    /* v81: the night after Shabbat or Yom Tov. For Arvit, hd is already the coming day. */
+    const prev = hd.prev();
+    const prevMask = eventsOn(prev).reduce((acc, e) => acc | e.getFlags(), 0);
+    const prevShabbat = civilWeekday(prev) === 6;
+    const prevChag = (prevMask & flags.CHAG) !== 0;
+    const todayHoly = weekday === 6 || (mask & flags.CHAG) !== 0;
+    // Ata chonantanu after Shabbat or Yom Tov into a weekday (SA OC 294:1; Yalkut Yosef 294).
+    flagsOut.chonantanu = !todayHoly && (prevShabbat || prevChag);
+    // Motzei Shabbat additions after the Amidah, also when Yom Tov fell midweek (Yalkut Yosef 294:7).
+    flagsOut.motzash = !todayHoly && prevShabbat;
+  }
 
   return {
     hebrewDate: formatHebrewDate(hd),

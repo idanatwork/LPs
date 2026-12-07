@@ -13,5 +13,10 @@ VAPID_SUBJECT = "https://idanatwork.github.io/LPs/tefila/"
 binding = "SUBSCRIPTIONS_KV"
 id = "81eece563899428d980fb29ff7bbf382"
 
+# v81: Workers Logs (console output of the cron and the routes) in the dashboard.
+[observability]
+enabled = true
+head_sampling_rate = 1
+
 [triggers]
 crons = ["*/5 * * * *"]

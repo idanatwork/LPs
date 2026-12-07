@@ -689,6 +689,14 @@
     if (!bar || !row || !document.querySelector(".font-stack")) return;
     var lastY = window.scrollY;
     var ticking = false;
+    /* Only a reader's own scroll (finger, wheel, keys) hides the header — never a font change, autoscroll or jump. */
+    var lastGesture = 0;
+    function gesture() { lastGesture = Date.now(); }
+    window.addEventListener("touchmove", gesture, { passive: true });
+    window.addEventListener("wheel", gesture, { passive: true });
+    window.addEventListener("keydown", function (e) {
+      if (/^(ArrowDown|PageDown|Space| |End)$/.test(e.key)) gesture();
+    });
     function measure() {
       document.documentElement.style.setProperty("--szs-h", Math.round(row.offsetHeight + 8) + "px");
     }
@@ -696,9 +704,14 @@
       ticking = false;
       var y = window.scrollY;
       var dy = y - lastY;
-      if (y < 90) bar.classList.remove("szs-hidden");
-      else if (dy > 8) { measure(); bar.classList.add("szs-hidden"); }
-      else if (dy < -8) bar.classList.remove("szs-hidden");
+      if (y < 90) bar.classList.remove("szs-hidden", "bar-hidden");
+      else if (dy > 8) {
+        measure();
+        bar.classList.add("szs-hidden");
+        /* v81: further down, the whole header slides away while reading; any scroll up brings it back. */
+        if (y > 320 && Date.now() - lastGesture < 900 && !document.documentElement.classList.contains("toc-open")) bar.classList.add("bar-hidden");
+      }
+      else if (dy < -8) bar.classList.remove("szs-hidden", "bar-hidden");
       if (Math.abs(dy) > 8 || y < 90) lastY = y;
     }
     measure();
@@ -983,19 +996,40 @@
   else { boot(); watchHeader(); }
 })();
 
-/* Floating buttons auto-hide (v78): reveal on touch, hide again after a few quiet seconds. */
+/* Floating buttons (v78 auto-hide; v81 easier to find).
+ * Touch: hidden until the reader touches or scrolls by hand, then visible for ~5.5s,
+ * refreshed by every touch/scroll. Mouse (hover) devices: always faintly visible.
+ * First few visits: a faint hint on load so new readers learn the buttons exist. */
 (function () {
   var AWAKE = "fab-awake";
+  var HINT = "fab-hint";
   var root = document.documentElement;
   var timer = 0;
+  var lastWake = 0;
   function wake() {
+    var now = Date.now();
+    if (now - lastWake < 250 && root.classList.contains(AWAKE)) return;
+    lastWake = now;
+    root.classList.remove(HINT);
     root.classList.add(AWAKE);
     clearTimeout(timer);
-    timer = setTimeout(function () { root.classList.remove(AWAKE); }, 2800);
+    timer = setTimeout(function () { root.classList.remove(AWAKE); }, 5500);
   }
   window.addEventListener("pointerdown", wake, { passive: true });
+  window.addEventListener("touchmove", wake, { passive: true });
+  window.addEventListener("wheel", wake, { passive: true });
+  window.addEventListener("keydown", function (e) {
+    if (/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key)) wake();
+  });
   document.addEventListener("focusin", function (e) {
     var t = e.target;
     if (t && t.closest && t.closest(".font-stack, .to-toc, .scroll-float, .scroll-pace, .font-panel, .scroll-panel, .now-fab")) wake();
   });
+  var seen = 0;
+  try { seen = parseInt(localStorage.getItem("tefila-fab-hint") || "0", 10) || 0; } catch (e) {}
+  if (seen < 5) {
+    try { localStorage.setItem("tefila-fab-hint", String(seen + 1)); } catch (e) {}
+    root.classList.add(HINT);
+    setTimeout(function () { root.classList.remove(HINT); }, 6000);
+  }
 })();
