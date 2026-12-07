@@ -1,5 +1,5 @@
 import { HDate } from "@hebcal/core";
-import { chanukahNight, isDone, markDone } from "./seasonal.mjs?v=81";
+import { chanukahNight, isDone, markDone } from "./seasonal.mjs?v=82";
 
 function paint() {
   const now = new Date();

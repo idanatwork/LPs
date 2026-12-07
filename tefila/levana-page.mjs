@@ -1,4 +1,4 @@
-import { daysLeftText, levanaDone, levanaState, markLevanaDone } from "./levana.mjs?v=81";
+import { daysLeftText, levanaDone, levanaState, markLevanaDone } from "./levana.mjs?v=82";
 
 function fmt(d) {
   return new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", weekday: "long", day: "numeric", month: "long" }).format(d);

@@ -1,3 +1,39 @@
+/* v82: motion helpers (all CSS lives in tefila.css under prefers-reduced-motion: no-preference). */
+(function () {
+  try {
+    var root = document.documentElement;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+    /* Cross-document view transitions: tell the CSS which way we are going. */
+    if (!("onpagereveal" in window)) root.classList.add("vt-fallback");
+    else window.addEventListener("pagereveal", function (e) {
+      var vt = e.viewTransition;
+      if (!vt) return;
+      root.classList.add("vt-active");
+      var dir = /\/tefila\/(index\.html)?$/.test(location.pathname) ? "back" : "forward";
+      try {
+        var act = window.navigation && window.navigation.activation;
+        if (act && act.navigationType === "traverse" && act.from && act.entry && act.entry.index < act.from.index) dir = "back";
+        else if (act && act.navigationType === "traverse" && act.from && act.entry && act.entry.index > act.from.index) dir = "forward";
+      } catch (x) {}
+      root.setAttribute("data-vt", dir);
+      var clear = function () { root.removeAttribute("data-vt"); };
+      if (vt.finished && vt.finished.then) vt.finished.then(clear, clear); else setTimeout(clear, 600);
+    });
+    /* :active needs a touch listener on iOS Safari. */
+    document.addEventListener("touchstart", function () {}, { passive: true });
+    /* Smooth expand only for a <details> the reader taps (never for programmatic opens). */
+    document.addEventListener("click", function (ev) {
+      var t = ev.target;
+      var sum = t && t.closest ? t.closest("summary") : null;
+      var d = sum && sum.parentNode;
+      if (!d || d.tagName !== "DETAILS") return;
+      d.setAttribute("data-anim", "1");
+      clearTimeout(d._mAnim);
+      d._mAnim = setTimeout(function () { d.removeAttribute("data-anim"); }, 600);
+    }, true);
+  } catch (e) {}
+})();
 (function () {
   var theme = "";
   try { theme = localStorage.getItem("tefila-theme") || ""; } catch (e) {}

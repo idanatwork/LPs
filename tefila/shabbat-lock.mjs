@@ -7,7 +7,7 @@
  * from candle lighting until sunset; every other page locks at candle lighting.
  */
 import { HDate, Location, Zmanim, months } from "@hebcal/core";
-import { ORANIT, computeFromSun, formatHM } from "./zmanim-calc.mjs?v=81";
+import { ORANIT, computeFromSun, formatHM } from "./zmanim-calc.mjs?v=82";
 
 const TZ = ORANIT.tz;
 const LOCK_ID = "siddur-shabbat-lock";
