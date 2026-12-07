@@ -132,3 +132,15 @@ describe("/subscribe after pushsubscriptionchange", () => {
     assert.equal(rec.alerts.arvit, true);
   });
 });
+
+describe("GET / (vapid key) CORS", () => {
+  it("answers the page origin with CORS and others without", async () => {
+    const env = { VAPID_PUBLIC_KEY: "KEY" };
+    const ok = await worker.fetch(new Request("https://w.example/", { headers: { Origin: "https://idanatwork.github.io" } }), env);
+    assert.equal(ok.status, 200);
+    assert.equal(ok.headers.get("Access-Control-Allow-Origin"), "https://idanatwork.github.io");
+    assert.equal((await ok.json()).vapidPublicKey, "KEY");
+    const other = await worker.fetch(new Request("https://w.example/", { headers: { Origin: "https://evil.example" } }), env);
+    assert.equal(other.headers.get("Access-Control-Allow-Origin"), null);
+  });
+});

@@ -458,10 +458,8 @@ export default {
     if (req.method === "POST" && url.pathname === "/test-send") return handleTestSend(req, env);
     if (req.method === "POST" && url.pathname === "/broadcast") return handleBroadcast(req, env);
     if (req.method === "GET" && url.pathname === "/") {
-      return new Response(JSON.stringify({ ok: true, vapidPublicKey: env.VAPID_PUBLIC_KEY }), {
-        status: 200,
-        headers: { "Content-Type": "application/json; charset=utf-8" },
-      });
+      // CORS for the page origin: the service worker's pushsubscriptionchange fallback reads the key from here.
+      return json(req, { ok: true, vapidPublicKey: env.VAPID_PUBLIC_KEY });
     }
     return new Response("Not found", { status: 404 });
   },
