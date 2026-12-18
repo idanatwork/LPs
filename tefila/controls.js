@@ -242,7 +242,7 @@
     scrollPanel.id = "scroll-panel";
     scrollPanel.className = "scroll-panel";
     scrollPanel.hidden = true;
-    scrollPanel.innerHTML = '<div class="font-panel-row"><span class="font-mark font-mark-sm" aria-hidden="true">איטי</span><input type="range" id="scroll-speed" min="0" max="100" step="1" dir="rtl" aria-label="מהירות גלילה"><span class="font-mark font-mark-lg" aria-hidden="true">מהיר</span><button type="button" id="scroll-panel-close" aria-label="סגור">×</button></div><div class="scroll-actions"><button type="button" id="scroll-slower" aria-label="לאט יותר">−</button><button type="button" id="scroll-play" aria-label="המשך">▶</button><button type="button" id="scroll-faster" aria-label="מהר יותר">+</button></div><p class="font-value" id="scroll-value"></p><p class="scroll-hint" id="scroll-adaptive-note">הגלילה מתאימה את עצמה לכמות מילות התפילה במסך.</p><label class="scroll-keep"><input type="checkbox" id="scroll-keep"><span class="scroll-keep-box" aria-hidden="true"></span><span class="scroll-keep-text">המשך גלילה גם בזמן גלילה ידנית</span></label><p class="scroll-hint" id="scroll-wake-hint" hidden>אם המסך נכבה, בטלו את הנעילה האוטומטית.</p>';
+    scrollPanel.innerHTML = '<div class="font-panel-row"><span class="font-mark font-mark-sm" aria-hidden="true">איטי</span><input type="range" id="scroll-speed" min="0" max="100" step="1" dir="rtl" aria-label="מהירות גלילה"><span class="font-mark font-mark-lg" aria-hidden="true">מהיר</span><button type="button" id="scroll-panel-close" aria-label="סגור">×</button></div><div class="scroll-actions"><button type="button" id="scroll-slower" aria-label="לאט יותר">−</button><button type="button" id="scroll-play" aria-label="המשך">▶</button><button type="button" id="scroll-faster" aria-label="מהר יותר">+</button></div><p class="font-value" id="scroll-value"></p><p class="scroll-hint" id="scroll-adaptive-note">קטעים עם הרבה הוראות ומעט תפילה נגללים מהר יותר.</p><label class="scroll-keep"><input type="checkbox" id="scroll-keep"><span class="scroll-keep-box" aria-hidden="true"></span><span class="scroll-keep-text">המשך גלילה גם בזמן גלילה ידנית</span></label><p class="scroll-hint" id="scroll-wake-hint" hidden>אם המסך נכבה, בטלו את הנעילה האוטומטית.</p>';
     var scrollFloat = document.createElement("button");
     scrollFloat.type = "button";
     scrollFloat.id = "scroll-float";
@@ -311,7 +311,7 @@
         var isPrayer = node.matches("p.t");
         var density = cached.count / rect.height;
         if (isPrayer) prayerDensities.push(density);
-        blocks.push({ top: rect.top + y, bottom: rect.bottom + y, density: density * (isPrayer ? 1 : 0.3) });
+        blocks.push({ top: rect.top + y, bottom: rect.bottom + y, density: density, prayer: isPrayer });
       });
       prayerDensities.sort(function (a, b) { return a - b; });
       var baseline = prayerDensities.length ? prayerDensities[Math.floor(prayerDensities.length / 2)] : 8 / (read() * 2.05);
@@ -330,14 +330,29 @@
         var viewport = window.innerHeight;
         var top = window.scrollY + viewport * 0.12;
         var bottom = window.scrollY + viewport * 0.8;
-        var words = 0;
+        var prayerWords = 0;
+        var guideWords = 0;
+        var guideHeight = 0;
         layout.blocks.forEach(function (block) {
           var visible = Math.min(bottom, block.bottom) - Math.max(top, block.top);
-          if (visible > 0) words += visible * block.density;
+          if (visible <= 0) return;
+          if (block.prayer) prayerWords += visible * block.density;
+          else {
+            guideWords += visible * block.density;
+            guideHeight += visible;
+          }
         });
         // Clamp sparse areas as well as packed ones so gaps and transitions never race or stall.
-        var density = Math.max(layout.baseline * 0.48, Math.min(layout.baseline * 1.6, words / (bottom - top)));
-        next = (wpm / 60) / density;
+        var span = bottom - top;
+        var density = Math.max(layout.baseline * 0.48, Math.min(layout.baseline * 1.6, (prayerWords + 0.3 * guideWords) / span));
+        var wordsPerSecond = wpm / 60;
+        next = wordsPerSecond / density;
+        // Boost only when instructions occupy a meaningful part of the reading window.
+        // Restrict the gain when there is still prayer to read, and cap sparse screens.
+        var guideShare = Math.max(0, Math.min(1, (guideHeight / span - 0.12) / 0.28));
+        var boost = 0.65 * guideShare * (2 - guideShare);
+        var prayerLimit = wordsPerSecond * 1.12 / Math.max(prayerWords / span, layout.baseline * 0.42);
+        next = Math.max(next, Math.min(next * (1 + boost), prayerLimit, wordsPerSecond / (layout.baseline * 0.42)));
       }
       paceTarget = next;
       if (!paceCurrent) paceCurrent = next;

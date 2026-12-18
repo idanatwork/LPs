@@ -41,8 +41,9 @@ try {
     await old.evaluate(() => document.fonts.ready);
     const oldSparse = await velocity(old, anchors.notes);
     const oldDense = await velocity(old, anchors.dense);
-    console.log(`v82 on same text and setting: ${oldSparse.toFixed(1)} vs ${oldDense.toFixed(1)} px/s`);
-    assert.ok(sparse > oldSparse * 1.15);
+    console.log(`Baseline on same text and setting: ${oldSparse.toFixed(1)} vs ${oldDense.toFixed(1)} px/s`);
+    assert.ok(sparse > oldSparse * 1.2);
+    assert.ok(Math.abs(dense - oldDense) < oldDense * 0.12);
   }
   if (process.env.PREVIEW_PATH) {
     await page.evaluate((y) => scrollTo(0, y - 8), anchors.notes);
