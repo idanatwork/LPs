@@ -242,7 +242,7 @@
     scrollPanel.id = "scroll-panel";
     scrollPanel.className = "scroll-panel";
     scrollPanel.hidden = true;
-    scrollPanel.innerHTML = '<div class="font-panel-row"><span class="font-mark font-mark-sm" aria-hidden="true">איטי</span><input type="range" id="scroll-speed" min="0" max="100" step="1" dir="rtl" aria-label="מהירות גלילה"><span class="font-mark font-mark-lg" aria-hidden="true">מהיר</span><button type="button" id="scroll-panel-close" aria-label="סגור">×</button></div><div class="scroll-actions"><button type="button" id="scroll-slower" aria-label="לאט יותר">−</button><button type="button" id="scroll-play" aria-label="המשך">▶</button><button type="button" id="scroll-faster" aria-label="מהר יותר">+</button></div><p class="font-value" id="scroll-value"></p><label class="scroll-keep"><input type="checkbox" id="scroll-keep"><span class="scroll-keep-box" aria-hidden="true"></span><span class="scroll-keep-text">המשך גלילה גם בזמן גלילה ידנית</span></label><p class="scroll-hint" id="scroll-wake-hint" hidden>אם המסך נכבה, בטלו את הנעילה האוטומטית.</p>';
+    scrollPanel.innerHTML = '<div class="font-panel-row"><span class="font-mark font-mark-sm" aria-hidden="true">איטי</span><input type="range" id="scroll-speed" min="0" max="100" step="1" dir="rtl" aria-label="מהירות גלילה"><span class="font-mark font-mark-lg" aria-hidden="true">מהיר</span><button type="button" id="scroll-panel-close" aria-label="סגור">×</button></div><div class="scroll-actions"><button type="button" id="scroll-slower" aria-label="לאט יותר">−</button><button type="button" id="scroll-play" aria-label="המשך">▶</button><button type="button" id="scroll-faster" aria-label="מהר יותר">+</button></div><p class="font-value" id="scroll-value"></p><p class="scroll-hint" id="scroll-adaptive-note">הגלילה מתאימה את עצמה לכמות מילות התפילה במסך.</p><label class="scroll-keep"><input type="checkbox" id="scroll-keep"><span class="scroll-keep-box" aria-hidden="true"></span><span class="scroll-keep-text">המשך גלילה גם בזמן גלילה ידנית</span></label><p class="scroll-hint" id="scroll-wake-hint" hidden>אם המסך נכבה, בטלו את הנעילה האוטומטית.</p>';
     var scrollFloat = document.createElement("button");
     scrollFloat.type = "button";
     scrollFloat.id = "scroll-float";
@@ -282,42 +282,75 @@
     var fingers = 0;
     var coastUntil = 0;
     var ownScrollAt = 0;
-    var paceCache = { fs: 0, width: 0, value: 8 };
-    function wordsPerLine() {
-      var fs = read();
-      var width = window.innerWidth;
-      if (paceCache.fs === fs && paceCache.width === width) return paceCache.value;
-      var list = [];
-      document.querySelectorAll("p.t").forEach(function (node) {
-        if (node.getBoundingClientRect().height >= 8) list.push(node);
+    // The selected WPM is for prayer text. Instructions still get some reading time.
+    var paceMain = document.querySelector("main") || document.body;
+    var paceLayout = null;
+    var wordsByNode = new WeakMap();
+    var paceSampleAt = -Infinity;
+    var paceTarget = 0;
+    var paceCurrent = 0;
+    function invalidatePace() { paceLayout = null; paceSampleAt = -Infinity; }
+    function collectPaceLayout() {
+      var y = window.scrollY;
+      var blocks = [];
+      var prayerDensities = [];
+      paceMain.querySelectorAll("p.t, p.note, summary").forEach(function (node) {
+        // A closed details body can still have geometry while its closing animation clips it.
+        var owner = node.tagName === "SUMMARY" ? node.parentElement.parentElement : node;
+        if (owner && owner.closest("details:not([open])")) return;
+        var rect = node.getBoundingClientRect();
+        if (rect.height < 8 || rect.width < 1 || getComputedStyle(node).visibility !== "visible") return;
+        var text = node.textContent;
+        var cached = wordsByNode.get(node);
+        if (!cached || cached.text !== text) {
+          var words = text.trim().split(/\s+/).filter(function (part) { return /[\u05d0-\u05eaA-Za-z0-9]/.test(part); });
+          cached = { text: text, count: words.length };
+          wordsByNode.set(node, cached);
+        }
+        if (!cached.count) return;
+        var isPrayer = node.matches("p.t");
+        var density = cached.count / rect.height;
+        if (isPrayer) prayerDensities.push(density);
+        blocks.push({ top: rect.top + y, bottom: rect.bottom + y, density: density * (isPrayer ? 1 : 0.3) });
       });
-      var rates = [];
-      var step = Math.max(1, Math.floor(list.length / 24));
-      for (var i = 0; i < list.length; i += step) {
-        var node = list[i];
-        var text = (node.innerText || "").replace(/\s+/g, " ").trim();
-        if (!text) continue;
-        var lh = parseFloat(getComputedStyle(node).lineHeight) || 1;
-        var lines = Math.max(1, node.getBoundingClientRect().height / lh);
-        rates.push(text.split(" ").length / lines);
-      }
-      rates.sort(function (a, b) { return a - b; });
-      var value = rates.length ? Math.max(2, rates[Math.floor(rates.length / 2)]) : 8;
-      paceCache = { fs: fs, width: width, value: value };
-      return value;
+      prayerDensities.sort(function (a, b) { return a - b; });
+      var baseline = prayerDensities.length ? prayerDensities[Math.floor(prayerDensities.length / 2)] : 8 / (read() * 2.05);
+      return { fs: read(), width: window.innerWidth, height: paceMain.offsetHeight, blocks: blocks, baseline: baseline };
     }
+    function samplePace(now) {
+      if (now - paceSampleAt < 180) return;
+      paceSampleAt = now;
+      var layout = paceLayout;
+      if (!layout || layout.fs !== read() || layout.width !== window.innerWidth || layout.height !== paceMain.offsetHeight) {
+        layout = paceLayout = collectPaceLayout();
+      }
+      var next;
+      if (!layout.blocks.length) next = (wpm / 60) / layout.baseline;
+      else {
+        var viewport = window.innerHeight;
+        var top = window.scrollY + viewport * 0.12;
+        var bottom = window.scrollY + viewport * 0.8;
+        var words = 0;
+        layout.blocks.forEach(function (block) {
+          var visible = Math.min(bottom, block.bottom) - Math.max(top, block.top);
+          if (visible > 0) words += visible * block.density;
+        });
+        // Clamp sparse areas as well as packed ones so gaps and transitions never race or stall.
+        var density = Math.max(layout.baseline * 0.48, Math.min(layout.baseline * 1.6, words / (bottom - top)));
+        next = (wpm / 60) / density;
+      }
+      paceTarget = next;
+      if (!paceCurrent) paceCurrent = next;
+    }
+    if (window.ResizeObserver) new ResizeObserver(invalidatePace).observe(paceMain);
+    if (document.fonts) document.fonts.ready.then(invalidatePace);
+    document.addEventListener("toggle", invalidatePace, true);
     function showSpeed() {
       if (document.activeElement !== speedInput) speedInput.value = String(toCurve(wpm, speedMin, speedMax));
       speedLabel.textContent = wpm + " מילים לדקה";
     }
     function saveSpeed() {
       try { localStorage.setItem(speedKey, String(wpm)); } catch (e) {}
-    }
-    function linePx() {
-      var sample = document.querySelector("p.t");
-      if (!sample) return read() * 2.05;
-      var measured = parseFloat(getComputedStyle(sample).lineHeight);
-      return measured > 0 ? measured : read() * 2.05;
     }
     function atEnd() {
       var max = document.documentElement.scrollHeight - window.innerHeight;
@@ -367,6 +400,8 @@
       acc = 0;
       lastTick = 0;
       coastUntil = nowMs() + 160;
+      paceSampleAt = -Infinity;
+      paceCurrent = 0;
     }
     function tick(now) {
       if (!playing) return;
@@ -380,7 +415,9 @@
       var dt = Math.min(0.05, (now - lastTick) / 1000);
       lastTick = now;
       if (atEnd()) { pauseScroll(); return; }
-      acc += (wpm / wordsPerLine()) * linePx() / 60 * dt;
+      samplePace(now);
+      paceCurrent += (paceTarget - paceCurrent) * (1 - Math.exp(-dt / 0.45));
+      acc += paceCurrent * dt;
       if (acc >= 0.2) {
         var before = window.scrollY;
         root.style.scrollBehavior = "auto";
@@ -407,6 +444,8 @@
       paintPlay(true);
       lastTick = 0;
       acc = 0;
+      paceSampleAt = -Infinity;
+      paceCurrent = 0;
       acquireWake();
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(tick);
@@ -462,6 +501,7 @@
     playBtn.addEventListener("click", function () { if (playing) pauseScroll(); else playScroll(); });
     function setWpm(next) {
       wpm = clampWpm(next);
+      paceSampleAt = -Infinity;
       showSpeed();
       saveSpeed();
     }
@@ -478,7 +518,7 @@
       try { localStorage.setItem(keepKey, keepGoing ? "1" : "0"); } catch (e) {}
     });
     speedInput.addEventListener("input", function () { setWpm(fromCurve(parseInt(speedInput.value, 10), speedMin, speedMax)); });
-    window.addEventListener("resize", function () { paceCache.width = 0; });
+    window.addEventListener("resize", invalidatePace);
     document.addEventListener("pointerdown", function (event) {
       if (scrollPanel.hidden) return;
       if (scrollPanel.contains(event.target) || scrollPop.contains(event.target)) return;

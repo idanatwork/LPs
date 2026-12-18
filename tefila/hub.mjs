@@ -1,8 +1,8 @@
 import { Location, Zmanim } from "@hebcal/core";
-import { activeService, hebrewNow, statusForHDate } from "./day-status.mjs?v=82";
-import { ORANIT, computeFromSun, formatHM } from "./zmanim-calc.mjs?v=82";
-import { halachaForHDate } from "./halacha-yomit.mjs?v=82";
-import { markDone, seasonalItems } from "./seasonal.mjs?v=82";
+import { activeService, hebrewNow, statusForHDate } from "./day-status.mjs?v=83";
+import { ORANIT, computeFromSun, formatHM } from "./zmanim-calc.mjs?v=83";
+import { halachaForHDate } from "./halacha-yomit.mjs?v=83";
+import { markDone, seasonalItems } from "./seasonal.mjs?v=83";
 
 function paintHub() {
   const now = new Date();

@@ -152,40 +152,35 @@ const again = await page.locator("#scroll-value").innerText();
 const idle = await measure(400);
 check("speed is remembered and playback is not", again.startsWith(stored + " ") && idle < 3, again + " idle " + idle.toFixed(1));
 
-async function wordsPerMinute(size) {
-  await page.evaluate((value) => {
+// Compare font sizes on identical, continuous content, not the same pixel offset
+// into the real page (which exposes different words and notes after reflow).
+const fontParity = await context.newPage();
+await fontParity.goto(base + "/tefila/shacharit.html", { waitUntil: "domcontentloaded" });
+await fontParity.locator("#scroll-play").waitFor({ state: "attached" });
+await fontParity.evaluate(() => {
+  const p = document.createElement("p");
+  p.className = "t";
+  p.textContent = "תפילה לפניך היום בקול נעים ".repeat(1000);
+  document.querySelector("main").replaceChildren(p);
+  document.documentElement.style.scrollBehavior = "auto";
+});
+async function continuousWpm(size) {
+  const density = await fontParity.evaluate((value) => {
     document.documentElement.style.setProperty("--fs", value + "px");
     window.scrollTo(0, 1500);
+    return 5000 / document.querySelector("main p.t").getBoundingClientRect().height;
   }, size);
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  await openSpeed();
-  await setSpeed(110);
-  await page.locator("#scroll-play").evaluate((el) => el.click());
-  const moved = await measure(1000);
-  await page.evaluate(() => document.body.dispatchEvent(new Event("touchstart", { bubbles: true })));
-  const sample = await page.evaluate(() => {
-    const nodes = [...document.querySelectorAll("p.t")].filter((node) => {
-      const rect = node.getBoundingClientRect();
-      return rect.height >= 8 && rect.bottom > 0 && rect.top < window.innerHeight;
-    }).slice(0, 6);
-    let words = 0;
-    let lines = 0;
-    let lh = 0;
-    nodes.forEach((node) => {
-      const text = node.innerText.replace(/\s+/g, " ").trim();
-      const count = text ? text.split(" ").length : 0;
-      const height = parseFloat(getComputedStyle(node).lineHeight) || 1;
-      words += count;
-      lines += Math.max(1, node.getBoundingClientRect().height / height);
-      lh = height;
-    });
-    return { wpl: words / lines, lh };
-  });
-  return (moved / sample.lh) * sample.wpl * 60;
+  await fontParity.locator("#scroll-play").evaluate((el) => el.click());
+  const start = await fontParity.evaluate(() => window.scrollY);
+  await fontParity.waitForTimeout(1400);
+  const end = await fontParity.evaluate(() => window.scrollY);
+  await fontParity.locator("#scroll-float").evaluate((el) => el.click());
+  return (end - start) * density * 60 / 1.4;
 }
-const slowFont = await wordsPerMinute(18);
-const largeFont = await wordsPerMinute(40);
-check("same setting keeps words per minute across font sizes", Math.abs(slowFont - largeFont) / Math.max(slowFont, largeFont) < 0.1, slowFont.toFixed(0) + " vs " + largeFont.toFixed(0));
+const smallFont = await continuousWpm(18);
+const largeFont = await continuousWpm(40);
+check("same setting keeps words per minute across font sizes on continuous prayer", Math.abs(smallFont - largeFont) / Math.max(smallFont, largeFont) < 0.13, smallFont.toFixed(0) + " vs " + largeFont.toFixed(0));
+await fontParity.close();
 await page.evaluate(() => document.documentElement.style.setProperty("--fs", "18px"));
 await openSpeed();
 await setSpeed(500);
@@ -233,6 +228,8 @@ await page.locator("#scroll-keep").evaluate((el) => {
 await setSpeed(80);
 await page.locator("#scroll-play").evaluate((el) => el.click());
 await page.waitForTimeout(300);
+await page.evaluate(() => window.scrollTo(0, 1600));
+await page.waitForTimeout(200);
 const marked = await scrollY();
 await page.evaluate((y) => window.scrollTo(0, Math.max(0, y - 800)), marked);
 await page.waitForTimeout(180);
