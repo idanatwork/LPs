@@ -1,7 +1,7 @@
 import { HDate, HebrewCalendar, Location, Zmanim, flags, months } from "@hebcal/core";
-import { ORANIT, computeFromSun, formatHM } from "./zmanim-calc.mjs?v=83";
-import { daysLeftText, levanaDone, levanaState } from "./levana.mjs?v=83";
-import { omerNumber } from "./omer.mjs?v=83";
+import { ORANIT, computeFromSun, formatHM } from "./zmanim-calc.mjs?v=84";
+import { daysLeftText, levanaDone, levanaState } from "./levana.mjs?v=84";
+import { omerNumber } from "./omer.mjs?v=84";
 
 /**
  * Seasonal reminders. Every provider returns null (nothing to show now) or a card:
